@@ -20,12 +20,19 @@ export default defineEventHandler(async (event) => {
     await exigerActionOpportunite(event, opportuniteId, 'sePositionner')
     await sql.begin(async (sql) => {
       await sql`SELECT set_config('app.current_membre_id', ${String(membreId)}, true)`
-      await sql`
+      // Un positionnement existant n'est repris que si le membre s'était désisté :
+      // présenté, retenu ou écarté relèvent de l'apporteur ou du moteur et ne sont jamais écrasés
+      const [positionnement] = await sql`
         INSERT INTO positionnement (opportunite_id, membre_id, etat, date_positionnement)
         VALUES (${opportuniteId}, ${membreId}, 'positionne', NOW())
         ON CONFLICT (membre_id, opportunite_id)
         DO UPDATE SET etat = 'positionne', date_positionnement = NOW()
+        WHERE positionnement.etat = 'retire'
+        RETURNING id
       `
+      if (!positionnement) {
+        throw createError({ statusCode: 409, statusMessage: 'Vous avez déjà un positionnement sur cette opportunité' })
+      }
     })
     return { success: true }
   }
