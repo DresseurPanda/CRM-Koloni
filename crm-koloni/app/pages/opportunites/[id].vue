@@ -202,8 +202,11 @@
           title="Positionnements"
         >
           <div class="space-y-4">
-            <!-- Boutons d'action : Se positionner / Se désister -->
-            <div class="flex gap-2">
+            <!-- Boutons d'action : Se positionner (si l'opportunité l'accepte) / Se désister -->
+            <div
+              v-if="estPositionne || opportunite.actionsAutorisees.sePositionner"
+              class="flex gap-2"
+            >
               <UButton
                 v-if="!estPositionne"
                 label="Se positionner"

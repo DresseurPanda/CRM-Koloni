@@ -17,6 +17,7 @@ export default defineEventHandler(async (event) => {
   const sql = useDb(event)
 
   if (method === 'POST') {
+    await exigerActionOpportunite(event, opportuniteId, 'sePositionner')
     await sql.begin(async (sql) => {
       await sql`SELECT set_config('app.current_membre_id', ${String(membreId)}, true)`
       await sql`
