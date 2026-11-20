@@ -486,16 +486,17 @@ const evenements = computed<TimelineItem[]>(() =>
   }))
 )
 
-// Récupérer la session utilisateur actuelle
-const { data: session } = await useFetch('/api/auth/session')
+// Membre connecté, lu dans la session de nuxt-auth-utils
+const { user } = useUserSession()
 
 const chargementPositionnement = ref(false)
 
 // Vérifie si le membre connecté est déjà positionné sur cette opportunité
 const estPositionne = computed(() => {
-  if (!opportunite.value || !session.value?.user?.id) return false
+  const membreId = user.value?.id
+  if (!opportunite.value || !membreId) return false
   return opportunite.value.positionnements.some(
-    p => p.membreId === session.value.user.id && p.etatCode !== 'retire'
+    p => p.membreId === membreId && p.etatCode !== 'retire'
   )
 })
 
