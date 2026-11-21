@@ -202,13 +202,13 @@
           title="Positionnements"
         >
           <div class="space-y-4">
-            <!-- Boutons d'action : Se positionner (si l'opportunité l'accepte) / Se désister -->
+            <!-- Boutons d'action : Se positionner (si l'opportunité l'accepte) / Se désister (positionné ou présenté) ; rien si retenu ou écarté -->
             <div
-              v-if="estPositionne || opportunite.actionsAutorisees.sePositionner"
+              v-if="peutSePositionner || peutSeDesister"
               class="flex gap-2"
             >
               <UButton
-                v-if="!estPositionne"
+                v-if="peutSePositionner"
                 label="Se positionner"
                 color="primary"
                 icon="i-lucide-user-plus"
@@ -494,14 +494,19 @@ const { user } = useUserSession()
 
 const chargementPositionnement = ref(false)
 
-// Vérifie si le membre connecté est déjà positionné sur cette opportunité
-const estPositionne = computed(() => {
+// État du positionnement du membre connecté sur cette opportunité (code en base), s'il en a un
+const monEtat = computed(() => {
   const membreId = user.value?.id
-  if (!opportunite.value || !membreId) return false
-  return opportunite.value.positionnements.some(
-    p => p.membreId === membreId && p.etatCode !== 'retire'
-  )
+  return opportunite.value?.positionnements.find(p => p.membreId === membreId)?.etatCode
 })
+
+// Se positionner : jamais positionné ou désisté, et l'opportunité l'accepte (Signal ou Matching)
+const peutSePositionner = computed(() =>
+  (!monEtat.value || monEtat.value === 'retire') && !!opportunite.value?.actionsAutorisees.sePositionner
+)
+
+// Se désister : seulement positionné ou présenté (retenu ou écarté relèvent de l'apporteur ou du moteur)
+const peutSeDesister = computed(() => monEtat.value === 'positionne' || monEtat.value === 'presente')
 
 async function sePositionner() {
   chargementPositionnement.value = true

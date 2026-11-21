@@ -40,6 +40,20 @@ export default defineEventHandler(async (event) => {
   if (method === 'DELETE') {
     await sql.begin(async (sql) => {
       await sql`SELECT set_config('app.current_membre_id', ${String(membreId)}, true)`
+      // Désistement possible tant que le membre est positionné ou présenté ;
+      // retenu ou écarté, la décision revient à l'apporteur ou au moteur
+      const [positionnement] = await sql<{ etat: string }[]>`
+        SELECT etat
+        FROM positionnement
+        WHERE opportunite_id = ${opportuniteId} AND membre_id = ${membreId}
+        FOR UPDATE
+      `
+      if (!positionnement || positionnement.etat === 'retire') {
+        throw createError({ statusCode: 404, statusMessage: 'Vous n\'êtes pas positionné sur cette opportunité' })
+      }
+      if (positionnement.etat !== 'positionne' && positionnement.etat !== 'presente') {
+        throw createError({ statusCode: 409, statusMessage: 'Un positionnement retenu ou écarté ne peut pas être retiré' })
+      }
       await sql`
         UPDATE positionnement
         SET etat = 'retire'
