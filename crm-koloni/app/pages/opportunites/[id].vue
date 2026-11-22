@@ -430,6 +430,7 @@ const blocs = computed(() => {
         { label: 'Type de mission', valeur: o.typeMission },
         { label: 'Niveau recherché', valeur: o.niveauRecherche },
         { label: 'Température', valeur: o.temperature },
+        // Client final inconnu : on montre son secteur et sa taille à la place
         o.clientFinal
           ? { label: 'Client final', valeur: o.clientFinal }
           : { label: 'Client final (inconnu)', valeur: [o.clientFinalSecteur, o.clientFinalTaille].filter(Boolean).join(', ') },
@@ -441,6 +442,7 @@ const blocs = computed(() => {
           valeur: o.qualifieePar ? `${o.qualifieePar}, le ${formaterDate(o.dateQualification)}` : 'Pas encore qualifiée'
         },
         { label: 'Ouverture à l\'extérieur', valeur: o.dateOuvertureExterieur ? `À partir du ${formaterDate(o.dateOuvertureExterieur)}` : 'Sans objet' },
+        // Champs propres à certains statuts : relance, perte, signature
         ...(o.dateRelance ? [{ label: 'Date de relance', valeur: formaterDate(o.dateRelance) }] : []),
         ...(o.raisonPerte ? [{ label: 'Raison de la perte', valeur: o.raisonPerte }] : []),
         ...(o.preneur ? [{ label: 'Preneur', valeur: o.preneur }] : []),
@@ -508,27 +510,22 @@ const peutSePositionner = computed(() =>
 // Se désister : seulement positionné ou présenté (retenu ou écarté relèvent de l'apporteur ou du moteur)
 const peutSeDesister = computed(() => monEtat.value === 'positionne' || monEtat.value === 'presente')
 
-async function sePositionner() {
+// Se positionner (POST) ou se désister (DELETE) : la fiche est rechargée (carte des positionnements et fil)
+async function changerPositionnement(method: 'POST' | 'DELETE') {
+  const positionnement = method === 'POST'
   chargementPositionnement.value = true
   try {
-    await $fetch(`/api/opportunites/${route.params.id}/positionnement`, {
-      method: 'POST'
-    })
-    await refreshNuxtData()
+    await $fetch(`/api/opportunites/${route.params.id}/positionnement`, { method })
+    await refresh()
+    toast.add({ title: positionnement ? 'Positionnement enregistré' : 'Désistement enregistré', color: 'success' })
+  } catch (error) {
+    const message = (error as { data?: { statusMessage?: string } }).data?.statusMessage
+    toast.add({ title: positionnement ? 'Positionnement impossible' : 'Désistement impossible', description: message, color: 'error' })
   } finally {
     chargementPositionnement.value = false
   }
 }
 
-async function seDesister() {
-  chargementPositionnement.value = true
-  try {
-    await $fetch(`/api/opportunites/${route.params.id}/positionnement`, {
-      method: 'DELETE'
-    })
-    await refreshNuxtData()
-  } finally {
-    chargementPositionnement.value = false
-  }
-}
+const sePositionner = () => changerPositionnement('POST')
+const seDesister = () => changerPositionnement('DELETE')
 </script>
