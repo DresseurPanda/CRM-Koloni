@@ -25,3 +25,4 @@ export async function lireCorps<Schema extends z.ZodType>(event: H3Event, schema
       : `${probleme.path.join('.')} : ${probleme.message}`
   throw createError({ statusCode: 400, statusMessage: message })
 }
+

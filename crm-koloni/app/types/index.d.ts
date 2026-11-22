@@ -45,6 +45,7 @@ interface OpportuniteDetail {
     cloturer: boolean
     ajouterNote: boolean
     gererContacts: boolean
+    modifier: boolean
   }
   tjmAnnonce?: number
   tjmClient?: number
