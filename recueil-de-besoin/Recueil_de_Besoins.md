@@ -153,6 +153,7 @@ _La lecture est ouverte à tous : la distinction ci-dessous ne porte que sur les
 - Rechercher et filtrer les opportunités.
 - Publier une nouvelle opportunité, même incomplète.
 - Se positionner sur une opportunité en Signal ou en Matching.
+- Se désister d'une opportunité tant qu'il y est positionné ou présenté.
 - Faire évoluer le statut d'une opportunité dont il est l'apporteur ou le moteur, ou sur laquelle il est positionné lorsque le mode de candidature est « contact direct recruteur ».
 - Valider la qualification d'une opportunité dont il est l'apporteur.
 - Ajouter une note à une opportunité.
@@ -262,7 +263,7 @@ _Les transitions entre statuts sont libres : un statut peut être sauté, on peu
 | État | Positionné (candidat) / présenté au client / retenu / écarté / retiré. |
 | Commentaire | Précision libre (motivation, disponibilité annoncée…). |
 
-_Plusieurs membres peuvent être positionnés sur une même opportunité : un positionnement signale un intérêt et ne réserve rien. Le passage à « présenté » relève de l'apporteur ou du moteur ; le membre « retenu » devient le preneur de l'opportunité, renseigné à la clôture. Un seul membre peut être retenu par opportunité. Un membre qui se désiste passe son positionnement à « retiré »._
+_Plusieurs membres peuvent être positionnés sur une même opportunité : un positionnement signale un intérêt et ne réserve rien. Le passage à « présenté » relève de l'apporteur ou du moteur ; le membre « retenu » devient le preneur de l'opportunité, renseigné à la clôture. Un seul membre peut être retenu par opportunité. Un membre peut se désister tant qu'il est positionné ou présenté : son positionnement passe alors à « retiré », et il peut se repositionner tant que l'opportunité est en Signal ou en Matching. Un membre retenu ou écarté ne peut pas se désister._
 
 #### Note sur une opportunité
 
@@ -465,7 +466,7 @@ Freelance du collectif Koloni, susceptible de se positionner sur une opportunit�
 
 ### UC6 — Se positionner sur une opportunité
 >
-> En tant que membre, je veux pouvoir me positionner sur une opportunité en Signal ou en Matching, afin de signaler mon intérêt à l'apporteur. Plusieurs membres peuvent se positionner sur une même opportunité : se positionner ne la réserve pas, c'est l'apporteur (ou le moteur) qui choisit le ou les profils présentés au client. Si je me désiste, je retire mon positionnement.
+> En tant que membre, je veux pouvoir me positionner sur une opportunité en Signal ou en Matching, afin de signaler mon intérêt à l'apporteur. Plusieurs membres peuvent se positionner sur une même opportunité : se positionner ne la réserve pas, c'est l'apporteur (ou le moteur) qui choisit le ou les profils présentés au client. Tant que je suis positionné ou présenté, je peux me désister, puis me repositionner si l'opportunité est encore en Signal ou en Matching.
 
 ### UC7 — Ajouter une note à une opportunité
 >
