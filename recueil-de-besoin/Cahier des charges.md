@@ -146,7 +146,7 @@ Chaque exigence est rattachée à un cas d'utilisation (UC) du recueil de besoin
 
 | Réf. | Exigence | UC | Priorité | Release |
 | --- | --- | --- | :---: | :---: |
-| EF-15 | Positionnement de plusieurs membres sur une opportunité en Signal ou en Matching. Le positionnement signale un intérêt et ne réserve rien. Un seul membre peut être retenu par opportunité. Un membre qui se désiste retire son positionnement. | UC6 | O | V2 |
+| EF-15 | Positionnement de plusieurs membres sur une opportunité en Signal ou en Matching. Le positionnement signale un intérêt et ne réserve rien. Un seul membre peut être retenu par opportunité. Un membre positionné ou présenté peut se désister, puis se repositionner tant que l'opportunité est en Signal ou en Matching ; un membre retenu ou écarté ne peut pas se désister. | UC6 | O | V2 |
 | EF-16 | Choix, par l'apporteur ou le moteur, du ou des profils présentés au client. Le passage en Proposé ne masque pas l'opportunité. | UC6 | O | V2 |
 | EF-17 | Notes datées et signées, écrites par tout membre (positionné ou non), lisibles par tous. | UC7 | O | V2 |
 | EF-18 | Journal d'actions : positionnement, présentation d'un profil, note, profil extérieur contacté ou modifié, ajout ou modification d'un contact ou d'une entreprise. Chaque entrée porte l'auteur, la date, un commentaire et l'objet concerné. Les changements de statut figurent dans l'historique des statuts (EF-08). | UC12 | O | V2 |
