@@ -22,7 +22,7 @@ export default defineEventHandler(async (event) => {
   `
 
   // Changer d'apporteur déplace des droits (l'apporteur peut qualifier) : réservé à l'administrateur
-  // et à l'apporteur actuel, pas au moteur
+  // et à l'apporteur actuel, pas au moteur ou au preneur
   if (body.apporteurId !== actuelle!.apporteur_id) {
     const peutChanger = session.role === Role.admin || session.user.id === actuelle!.apporteur_id
     if (!peutChanger) {
@@ -46,9 +46,6 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 400, statusMessage: 'Le moteur sélectionné est introuvable ou inactif.' })
     }
   }
-
-  // En interne strict, une opportunité n'a jamais de lien d'annonce extérieure
-  const lienAnnonce = body.niveauDiffusion === 'interne_strict' ? null : (body.lienAnnonceExterieure ?? null)
 
   // Entreprise ou technologie créée par cette modification : renvoyée pour que la page propose de la compléter
   const objetsCrees: { entreprises: ObjetCree[], technologies: ObjetCree[] } = { entreprises: [], technologies: [] }
@@ -88,7 +85,7 @@ export default defineEventHandler(async (event) => {
         mode_candidature = ${body.modeCandidature ?? null},
         mode_candidature_precision = ${body.modeCandidaturePrecision || null},
         niveau_diffusion = ${body.niveauDiffusion},
-        lien_annonce_exterieure = ${lienAnnonce},
+        lien_annonce_exterieure = ${body.lienAnnonceExterieure ?? null},
         temperature = ${body.temperature ?? null},
         date_signal = ${body.dateSignal}
       WHERE id = ${id}

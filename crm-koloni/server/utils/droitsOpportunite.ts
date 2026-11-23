@@ -64,7 +64,7 @@ export const calculerActionsAutoriseesOpportunite = ({
     cloturer: membreAutoriseAChangerStatut,
     ajouterNote: true,
     gererContacts: administrateur || apporteur || moteur || preneur,
-    modifier : administrateur || apporteur || moteur
+    modifier: administrateur || apporteur || moteur || preneur
   }
 }
 

@@ -1,3 +1,4 @@
+// Champs d'une opportunité saisis dans le formulaire, communs à la création (POST) et à la modification (PATCH)
 import * as z from 'zod'
 
 export const schemaOpportunite = z.object({
@@ -31,3 +32,5 @@ export const schemaOpportunite = z.object({
   path: ['technologiePrincipale'],
   message: 'La technologie principale doit faire partie des technologies choisies.'
 })
+  // En interne strict, une opportunité n'a jamais de lien d'annonce extérieure
+  .transform(data => data.niveauDiffusion === 'interne_strict' ? { ...data, lienAnnonceExterieure: undefined } : data)
