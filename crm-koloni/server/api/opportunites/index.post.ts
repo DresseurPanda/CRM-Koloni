@@ -1,9 +1,6 @@
 import type { ObjetCree } from '#shared/types/referentiels'
 import { schemaOpportunite } from '~~/server/utils/schemaOpportunite'
 
-
-
-
 export default defineEventHandler(async (event) => {
   const session = await exigerSession(event)
   const body = await lireCorps(event, schemaOpportunite)
