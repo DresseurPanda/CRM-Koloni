@@ -1,5 +1,5 @@
 <!--
-  Fiche d'une opportunité, en lecture : résumé, conditions, technologies, contacts,
+  Fiche d'une opportunité : résumé, conditions, technologies, contacts,
   positionnements, notes et fil (historique des statuts et journal d'actions réunis)
 -->
 <template>
@@ -232,6 +232,42 @@
               :categories="ETATS_POSITIONNEMENT"
               :categories-masquees="['Écarté', 'Retiré']"
             />
+
+            <!-- Choix des profils présentés au client (apporteur ou moteur uniquement - EF-16) -->
+            <div
+              v-if="estApporteurOuMoteur && positionnementsActifs.length"
+              class="border-t border-default pt-4 space-y-2"
+            >
+              <p class="text-sm font-medium text-highlighted">
+                Choix des profils présentés au client
+              </p>
+              <ul class="divide-y divide-default">
+                <li
+                  v-for="pos in positionnementsActifs"
+                  :key="pos.membreId"
+                  class="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0 last:pb-0"
+                >
+                  <div>
+                    <span class="font-medium text-highlighted">
+                      {{ pos.prenom }} {{ pos.nom }}
+                    </span>
+                    <span class="ml-2 text-xs text-muted">
+                      ({{ pos.etat }})
+                    </span>
+                  </div>
+                  <UButton
+                    :label="pos.etatCode === 'presente' ? 'Retirer des présentés' : 'Présenter au client'"
+                    :color="pos.etatCode === 'presente' ? 'neutral' : 'primary'"
+                    :variant="pos.etatCode === 'presente' ? 'outline' : 'soft'"
+                    size="xs"
+                    :icon="pos.etatCode === 'presente' ? 'i-lucide-x' : 'i-lucide-send'"
+                    :loading="membreEnCours === pos.membreId"
+                    @click="basculerPresente(pos.membreId, pos.etatCode)"
+                  />
+                </li>
+              </ul>
+            </div>
+
             <p
               v-if="!opportunite.positionnements.length"
               :class="CLASSE_MESSAGE_VIDE"
@@ -528,4 +564,42 @@ async function changerPositionnement(method: 'POST' | 'DELETE') {
 
 const sePositionner = () => changerPositionnement('POST')
 const seDesister = () => changerPositionnement('DELETE')
+
+// Vérifie si l'utilisateur connecté est l'apporteur ou le moteur de l'opportunité
+const estApporteurOuMoteur = computed(() => {
+  const membreId = user.value?.id
+  const codes = opportunite.value?.codes
+  if (!membreId || !codes) return false
+  return String(membreId) === String(codes.apporteurId)
+    || (codes.moteurId !== undefined && String(membreId) === String(codes.moteurId))
+})
+
+// Positionnements actifs (non retirés) pouvant être marqués comme présentés au client
+const positionnementsActifs = computed(() =>
+  (opportunite.value?.positionnements ?? []).filter(p => p.etatCode !== 'retire')
+)
+
+const membreEnCours = ref<string | null>(null)
+
+// Bascule un profil entre "presente" (présenté au client) et "positionne"
+async function basculerPresente(membreId: string, etatActuel: string) {
+  const nouvelEtat = etatActuel === 'presente' ? 'positionne' : 'presente'
+  membreEnCours.value = membreId
+  try {
+    await $fetch(`/api/opportunites/${route.params.id}/positionnements/${membreId}`, {
+      method: 'PATCH',
+      body: { etat: nouvelEtat }
+    })
+    await refresh()
+    toast.add({
+      title: nouvelEtat === 'presente' ? 'Profil présenté au client' : 'Profil repassé en positionné',
+      color: 'success'
+    })
+  } catch (error) {
+    const message = (error as { data?: { statusMessage?: string } }).data?.statusMessage
+    toast.add({ title: 'Mise à jour impossible', description: message, color: 'error' })
+  } finally {
+    membreEnCours.value = null
+  }
+}
 </script>
