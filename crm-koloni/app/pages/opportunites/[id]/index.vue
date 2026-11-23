@@ -209,19 +209,44 @@
           icon="i-lucide-users"
           title="Positionnements"
         >
-          <!-- Lecture seule pour l'instant : se positionner et se désister arrivent avec le lot D -->
-          <ListePersonnes
-            :personnes="personnesPositionnees"
-            label="Membres positionnés"
-            :categories="ETATS_POSITIONNEMENT"
-            :categories-masquees="['Écarté', 'Retiré']"
-          />
-          <p
-            v-if="!opportunite.positionnements.length"
-            :class="CLASSE_MESSAGE_VIDE"
-          >
-            Aucun membre positionné.
-          </p>
+          <div class="space-y-4">
+            <!-- Boutons d'action : Se positionner (si l'opportunité l'accepte) / Se désister (positionné ou présenté) ; rien si retenu ou écarté -->
+            <div
+              v-if="peutSePositionner || peutSeDesister"
+              class="flex gap-2"
+            >
+              <UButton
+                v-if="peutSePositionner"
+                label="Se positionner"
+                color="primary"
+                icon="i-lucide-user-plus"
+                :loading="chargementPositionnement"
+                @click="sePositionner"
+              />
+              <UButton
+                v-else
+                label="Se désister"
+                color="neutral"
+                variant="outline"
+                icon="i-lucide-user-minus"
+                :loading="chargementPositionnement"
+                @click="seDesister"
+              />
+            </div>
+
+            <ListePersonnes
+              :personnes="personnesPositionnees"
+              label="Membres positionnés"
+              :categories="ETATS_POSITIONNEMENT"
+              :categories-masquees="['Écarté', 'Retiré']"
+            />
+            <p
+              v-if="!opportunite.positionnements.length"
+              :class="CLASSE_MESSAGE_VIDE"
+            >
+              Aucun membre positionné.
+            </p>
+          </div>
         </CarteTitree>
 
         <CarteTitree
@@ -473,4 +498,42 @@ const evenements = computed<TimelineItem[]>(() =>
     icon: e.titre.startsWith('Statut') || e.titre.startsWith('Opportunité publiée') ? 'i-lucide-flag' : 'i-lucide-activity'
   }))
 )
+
+// Membre connecté, lu dans la session de nuxt-auth-utils
+const { user } = useUserSession()
+
+const chargementPositionnement = ref(false)
+
+// État du positionnement du membre connecté sur cette opportunité (code en base), s'il en a un
+const monEtat = computed(() => {
+  const membreId = user.value?.id
+  return opportunite.value?.positionnements.find(p => p.membreId === membreId)?.etatCode
+})
+
+// Se positionner : jamais positionné ou désisté, et l'opportunité l'accepte (Signal ou Matching)
+const peutSePositionner = computed(() =>
+  (!monEtat.value || monEtat.value === 'retire') && !!opportunite.value?.actionsAutorisees.sePositionner
+)
+
+// Se désister : seulement positionné ou présenté (retenu ou écarté relèvent de l'apporteur ou du moteur)
+const peutSeDesister = computed(() => monEtat.value === 'positionne' || monEtat.value === 'presente')
+
+// Se positionner (POST) ou se désister (DELETE) : la fiche est rechargée (carte des positionnements et fil)
+async function changerPositionnement(method: 'POST' | 'DELETE') {
+  const positionnement = method === 'POST'
+  chargementPositionnement.value = true
+  try {
+    await $fetch(`/api/opportunites/${route.params.id}/positionnement`, { method })
+    await refresh()
+    toast.add({ title: positionnement ? 'Positionnement enregistré' : 'Désistement enregistré', color: 'success' })
+  } catch (error) {
+    const message = (error as { data?: { statusMessage?: string } }).data?.statusMessage
+    toast.add({ title: positionnement ? 'Positionnement impossible' : 'Désistement impossible', description: message, color: 'error' })
+  } finally {
+    chargementPositionnement.value = false
+  }
+}
+
+const sePositionner = () => changerPositionnement('POST')
+const seDesister = () => changerPositionnement('DELETE')
 </script>
