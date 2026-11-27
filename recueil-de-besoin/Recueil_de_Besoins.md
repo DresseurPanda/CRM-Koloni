@@ -156,6 +156,7 @@ _La lecture est ouverte à tous : la distinction ci-dessous ne porte que sur les
 - Se désister d'une opportunité tant qu'il y est positionné ou présenté.
 - Faire évoluer le statut d'une opportunité dont il est l'apporteur ou le moteur, ou sur laquelle il est positionné lorsque le mode de candidature est « contact direct recruteur ».
 - Valider la qualification d'une opportunité dont il est l'apporteur.
+- Modifier une opportunité dont il est l'apporteur, le moteur ou le preneur.
 - Ajouter une note à une opportunité.
 - Enregistrer un profil contacté hors collectif.
 - Créer et modifier les contacts et les entreprises clientes.
@@ -166,6 +167,7 @@ _La lecture est ouverte à tous : la distinction ci-dessous ne porte que sur les
 
 - Toutes les actions d'un membre.
 - Faire évoluer le statut de n'importe quelle opportunité et valider n'importe quelle qualification.
+- Modifier n'importe quelle opportunité.
 - Gérer les comptes utilisateurs (création, rôle, désactivation d'un membre sans effacer ses traces).
 
 #### Tableau des droits d'action
@@ -175,6 +177,7 @@ _La lecture est ouverte à tous : la distinction ci-dessous ne porte que sur les
 | Consulter opportunités, notes, historique, journal, profils extérieurs | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Rechercher et filtrer les opportunités | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Publier une opportunité | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Modifier une opportunité ² ³ | ✓ | ✓ | ✓ | — | — |
 | Valider la qualification (Signal → Matching) | ✓ | ✓ | — | — | — |
 | Se positionner sur une opportunité | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Choisir le ou les profils présentés au client | — | ✓ | ✓ | — | — |
@@ -190,6 +193,8 @@ _La lecture est ouverte à tous : la distinction ci-dessous ne porte que sur les
 ¹ Membre positionné sur l'opportunité concernée, lorsque le mode de candidature est « contact direct recruteur ».
 
 ² Le preneur de l'opportunité, une fois celle-ci signée, a aussi ce droit.
+
+³ Seuls l'apporteur et les administrateurs peuvent changer l'apporteur de l'opportunité.
 
 _La lecture est ouverte à tous, sans restriction : seules les colonnes d'action ci-dessus distinguent les profils._
 

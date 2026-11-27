@@ -1,5 +1,5 @@
 <!--
-  Fiche d'une opportunité, en lecture : résumé, conditions, technologies, contacts,
+  Fiche d'une opportunité : résumé, conditions, technologies, contacts,
   positionnements, notes et fil (historique des statuts et journal d'actions réunis)
 -->
 <template>
@@ -39,6 +39,14 @@
             color="neutral"
             variant="outline"
             @click="changementStatutOuvert = true"
+          />
+          <UButton
+            v-if="opportunite.actionsAutorisees.modifier"
+            label="Modifier"
+            icon="i-lucide-pencil"
+            color="neutral"
+            variant="outline"
+            :to="`/opportunites/${route.params.id}/modifier`"
           />
           <UBadge
             :color="STATUTS_OPPORTUNITE[opportunite.statut]?.couleur"

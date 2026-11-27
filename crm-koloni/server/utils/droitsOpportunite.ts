@@ -10,6 +10,7 @@ export type ActionOpportunite
     | 'cloturer'
     | 'ajouterNote'
     | 'gererContacts'
+    | 'modifier'
 
 export type ActionsAutoriseesOpportunite = Record<ActionOpportunite, boolean>
 
@@ -62,7 +63,8 @@ export const calculerActionsAutoriseesOpportunite = ({
     changerStatut: membreAutoriseAChangerStatut,
     cloturer: membreAutoriseAChangerStatut,
     ajouterNote: true,
-    gererContacts: administrateur || apporteur || moteur || preneur
+    gererContacts: administrateur || apporteur || moteur || preneur,
+    modifier: administrateur || apporteur || moteur || preneur
   }
 }
 

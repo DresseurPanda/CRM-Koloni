@@ -45,6 +45,7 @@ interface OpportuniteDetail {
     cloturer: boolean
     ajouterNote: boolean
     gererContacts: boolean
+    modifier: boolean
   }
   tjmAnnonce?: number
   tjmClient?: number
@@ -72,6 +73,34 @@ interface OpportuniteDetail {
   positionnements: PositionnementOpportunite[]
   notes: { id: string, auteur: string, date: string, contenu: string }[] // date AAAA-MM-JJTHH:MM
   fil: { date: string, auteur: string, titre: string, detail?: string }[] // du plus récent au plus ancien
+}
+
+// ChampsOpportunite — saisie du formulaire de création et de modification d'une opportunité (codes en base)
+interface ChampsOpportunite {
+  titre: string
+  source?: keyof ListesOpportunite['LIBELLES_SOURCE']
+  typeMission?: string
+  niveauRecherche?: keyof ListesOpportunite['LIBELLES_NIVEAU']
+  apporteurId: string
+  moteurId?: string
+  clientFinal?: string
+  clientFinalSecteur: string
+  clientFinalTaille: string
+  tjmAnnonce?: number
+  tjmClient?: number
+  dureeAnnonceeMois?: number
+  charge?: string
+  timing?: keyof ListesOpportunite['LIBELLES_TIMING']
+  ville: string
+  mode?: keyof ListesOpportunite['LIBELLES_MODE']
+  temperature?: keyof ListesOpportunite['LIBELLES_TEMPERATURE']
+  modeCandidature?: keyof ListesOpportunite['LIBELLES_MODE_CANDIDATURE']
+  modeCandidaturePrecision: string
+  niveauDiffusion: keyof ListesOpportunite['LIBELLES_NIVEAU_DIFFUSION']
+  lienAnnonceExterieure: string
+  dateSignal: string // AAAA-MM-JJ
+  technologies: string[]
+  technologiePrincipale?: string
 }
 
 // PositionnementOpportunite — membre positionné sur une opportunité, avec l'état de son positionnement
