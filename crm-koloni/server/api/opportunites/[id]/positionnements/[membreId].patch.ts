@@ -32,9 +32,9 @@ export default defineEventHandler(async (event) => {
         throw createError({ statusCode: 404, statusMessage: 'Opportunité introuvable' })
       }
 
-      const estPorteur =
-        opportunite.apporteur_id === String(session.user.id)
-        || (opportunite.moteur_id !== null && opportunite.moteur_id === String(session.user.id))
+      const estPorteur
+        = opportunite.apporteur_id === String(session.user.id)
+          || (opportunite.moteur_id !== null && opportunite.moteur_id === String(session.user.id))
 
       if (!estPorteur) {
         throw createError({
