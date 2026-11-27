@@ -48,7 +48,8 @@ CREATE TABLE journal_action (
     contact_id             BIGINT REFERENCES contact(id) ON DELETE RESTRICT,
     entreprise_cliente_id  BIGINT REFERENCES entreprise_cliente(id) ON DELETE RESTRICT,
     profil_exterieur_id    BIGINT REFERENCES profil_exterieur(id) ON DELETE RESTRICT,
-    auteur_id              BIGINT NOT NULL REFERENCES membre(id) ON DELETE RESTRICT,
+    membre_id              BIGINT REFERENCES membre(id) ON DELETE RESTRICT,
+    auteur_id             BIGINT NOT NULL REFERENCES membre(id) ON DELETE RESTRICT,
     date_action            TIMESTAMPTZ NOT NULL DEFAULT now(),
     type_action            VARCHAR(40) NOT NULL,
     commentaire            TEXT,
@@ -72,6 +73,8 @@ CREATE TABLE journal_action (
              OR profil_exterieur_id IS NOT NULL)
         AND (type_action NOT IN ('positionnement', 'presentation_profil', 'note')
              OR opportunite_id IS NOT NULL)
+        AND (type_action NOT IN ('positionnement', 'presentation_profil')
+             OR membre_id IS NOT NULL)
     )
 );
 
@@ -85,11 +88,14 @@ COMMENT ON COLUMN journal_action.entreprise_cliente_id IS
     'Entreprise cliente touchée, obligatoire pour entreprise_cree_modifiee.';
 COMMENT ON COLUMN journal_action.profil_exterieur_id IS
     'Profil extérieur touché, obligatoire pour profil_exterieur_contacte et profil_exterieur_modifie.';
+COMMENT ON COLUMN journal_action.membre_id IS
+    'Membre dont le positionnement est concerné, obligatoire pour positionnement et presentation_profil. Peut différer de l''auteur : l''apporteur qui présente un profil est l''auteur, le membre présenté est ici.';
 
 CREATE INDEX idx_journal_action_opportunite ON journal_action(opportunite_id);
 CREATE INDEX idx_journal_action_contact ON journal_action(contact_id);
 CREATE INDEX idx_journal_action_entreprise ON journal_action(entreprise_cliente_id);
 CREATE INDEX idx_journal_action_profil_exterieur ON journal_action(profil_exterieur_id);
+CREATE INDEX idx_journal_action_membre ON journal_action(membre_id);
 CREATE INDEX idx_journal_action_auteur ON journal_action(auteur_id);
 
 COMMIT;

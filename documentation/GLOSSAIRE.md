@@ -238,6 +238,7 @@ statut n'y figurent pas : `historique_statut` les journalise déjà.
 | --- | --- |
 | `opportunite_id` | Opportunité concernée. Obligatoire pour un positionnement, une présentation de profil et une note. Facultative pour les actions sur un contact, une entreprise ou un profil extérieur, qui peuvent ne se rapporter à aucune opportunité. |
 | `contact_id` / `entreprise_cliente_id` / `profil_exterieur_id` | Objet touché par l'action. Chaque type d'action exige le sien (`chk_journal_cible`) : une ligne « contact créé ou modifié » dit de quel contact il s'agit. |
+| `membre_id` | Membre dont le positionnement est concerné, obligatoire pour `positionnement` et `presentation_profil` (`chk_journal_cible`). Peut différer de l'auteur : quand l'apporteur présente Bob au client, l'apporteur est l'auteur et Bob est ici. |
 | `type_action` | `positionnement`, `presentation_profil`, `note`, `profil_exterieur_contacte`, `profil_exterieur_modifie`, `contact_cree_modifie` ou `entreprise_cree_modifiee`. |
 
 Le journal se remplit tout seul, par des triggers : l'application n'a pas

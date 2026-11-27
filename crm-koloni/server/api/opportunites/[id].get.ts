@@ -60,10 +60,18 @@ interface LigneFil {
   date_relance: string | null
   type_action: string | null
   commentaire: string | null
+  // Membre, profil extérieur ou contact sur lequel porte l'action
+  objet: string | null
 }
 
 // Les colonnes NUMERIC arrivent en texte avec postgres.js
 const nombre = (valeur: string | null) => (valeur === null ? undefined : Number(valeur))
+
+// Détail d'une action du fil : l'objet concerné, puis le commentaire s'il n'en répète pas le titre
+const detailAction = (titre: string, objet: string | null, commentaire: string | null) => {
+  const morceaux = [objet, commentaire === titre ? null : commentaire].filter(m => m !== null)
+  return morceaux.length > 0 ? morceaux.join(' — ') : undefined
+}
 
 export default defineEventHandler(async (event) => {
   const session = await exigerSession(event)
@@ -158,19 +166,23 @@ export default defineEventHandler(async (event) => {
     `,
     // Fil : changements de statut et actions du journal, du plus récent au plus ancien
     sql<LigneFil[]>`
-      SELECT date, genre, auteur, ancien_statut, nouveau_statut, motif, date_relance, type_action, commentaire
+      SELECT date, genre, auteur, ancien_statut, nouveau_statut, motif, date_relance, type_action, commentaire, objet
       FROM (
         SELECT h.date_changement AS horodatage, h.id AS ordre, 'statut' AS genre, m.prenom || ' ' || m.nom AS auteur,
                h.ancien_statut, h.nouveau_statut, h.motif, to_char(h.date_relance, 'YYYY-MM-DD') AS date_relance,
-               NULL AS type_action, NULL AS commentaire
+               NULL AS type_action, NULL AS commentaire, NULL AS objet
         FROM historique_statut h
         JOIN membre m ON m.id = h.auteur_id
         WHERE h.opportunite_id = ${id}
         UNION ALL
         SELECT j.date_action, j.id, 'action', m.prenom || ' ' || m.nom,
-               NULL, NULL, NULL, NULL, j.type_action, j.commentaire
+               NULL, NULL, NULL, NULL, j.type_action, j.commentaire,
+               COALESCE(mc.prenom || ' ' || mc.nom, pe.prenom || ' ' || pe.nom, c.prenom || ' ' || c.nom)
         FROM journal_action j
         JOIN membre m ON m.id = j.auteur_id
+        LEFT JOIN membre mc ON mc.id = j.membre_id
+        LEFT JOIN profil_exterieur pe ON pe.id = j.profil_exterieur_id
+        LEFT JOIN contact c ON c.id = j.contact_id
         WHERE j.opportunite_id = ${id}
       ) evenements
       CROSS JOIN LATERAL (SELECT to_char(horodatage AT TIME ZONE 'Europe/Paris', 'YYYY-MM-DD"T"HH24:MI') AS date) d
@@ -263,7 +275,7 @@ export default defineEventHandler(async (event) => {
           date: e.date,
           auteur: e.auteur,
           titre: libelleTypeAction(e.type_action!),
-          detail: nullEnUndefined(e.commentaire)
+          detail: detailAction(libelleTypeAction(e.type_action!), e.objet, e.commentaire)
         })
   }
 })

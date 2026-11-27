@@ -164,17 +164,27 @@ $$ LANGUAGE plpgsql STABLE;
 COMMENT ON FUNCTION fn_membre_courant(BIGINT) IS
     'Membre qui agit : celui de la transaction (SET LOCAL app.current_membre_id), à défaut le repli passé par le trigger. Lève une exception si aucun des deux n''est connu.';
 
--- Positionnement : ajout, puis changement d'état (présenté, retenu, écarté, retiré)
+-- Positionnement : ajout, puis changement d'état (présenté, retenu, écarté, retiré).
+-- L'auteur est celui qui agit (l'apporteur qui présente un profil, par exemple) ; membre_id est
+-- le membre dont le positionnement change, pour que le fil dise qui a été présenté.
 CREATE FUNCTION fn_journal_positionnement() RETURNS TRIGGER AS $$
 BEGIN
     IF TG_OP = 'INSERT' THEN
-        INSERT INTO journal_action (opportunite_id, auteur_id, type_action, commentaire)
-        VALUES (NEW.opportunite_id, fn_membre_courant(NEW.membre_id), 'positionnement', 'Positionnement ajouté');
+        INSERT INTO journal_action (opportunite_id, membre_id, auteur_id, type_action, commentaire)
+        VALUES (NEW.opportunite_id, NEW.membre_id, fn_membre_courant(NEW.membre_id), 'positionnement',
+                'Positionnement ajouté');
     ELSIF NEW.etat IS DISTINCT FROM OLD.etat THEN
-        INSERT INTO journal_action (opportunite_id, auteur_id, type_action, commentaire)
-        VALUES (NEW.opportunite_id, fn_membre_courant(NEW.membre_id),
+        INSERT INTO journal_action (opportunite_id, membre_id, auteur_id, type_action, commentaire)
+        VALUES (NEW.opportunite_id, NEW.membre_id, fn_membre_courant(NEW.membre_id),
                 CASE WHEN NEW.etat = 'presente' THEN 'presentation_profil' ELSE 'positionnement' END,
-                CASE WHEN NEW.etat = 'presente' THEN 'Profil présenté' ELSE 'Positionnement : ' || NEW.etat END);
+                CASE
+                    WHEN NEW.etat = 'presente' THEN 'Profil présenté'
+                    WHEN NEW.etat = 'retenu' THEN 'Profil retenu'
+                    WHEN NEW.etat = 'ecarte' THEN 'Profil écarté'
+                    WHEN NEW.etat = 'retire' THEN 'Désistement'
+                    WHEN OLD.etat = 'retire' THEN 'Repositionnement'
+                    ELSE 'Retour à positionné'
+                END);
     END IF;
 
     RETURN NULL;
