@@ -1,9 +1,11 @@
 <!--
   FenetreChangementStatut — fenêtre (UModal) qui fait passer une opportunité à un autre statut
   Transitions libres (saut, retour en arrière, réouverture), avec les champs propres au statut choisi :
-  raison de la perte pour Perdu, date de relance pour En pause.
+  raison de la perte pour Perdu, date de relance pour En pause. Signé et Perdu demandent aussi la date de clôture ; Signé
+  clôture l'opportunité : preneur (membre positionné ou profil extérieur sollicité), TJM preneur et nombre de jours.
+  Une opportunité rouverte garde ses champs de clôture, repréremplis à la signature suivante.
   Props :
-    opportunite — fiche de l'opportunité (statut actuel, qualification, champs de signature)
+    opportunite — fiche de l'opportunité (statut actuel, qualification, champs de clôture, preneurs possibles)
   v-model:open — fenêtre ouverte ou fermée ; « Annuler », Échap ou un clic à côté la ferment
   Émet : modifie une fois le statut enregistré, pour que la page recharge la fiche
 -->
@@ -60,6 +62,63 @@
             class="w-full"
           />
         </UFormField>
+
+        <!-- Signé : le preneur et les conditions réelles de la mission, exigés par la base -->
+        <template v-if="form.statut === 'signe'">
+          <UFormField
+            label="Preneur"
+            name="preneur"
+            required
+          >
+            <USelectMenu
+              v-model="form.preneur"
+              :items="preneursProposes"
+              value-key="value"
+              placeholder="Sélectionner le preneur"
+              class="w-full"
+            />
+          </UFormField>
+
+          <UFormField
+            label="TJM preneur (€)"
+            name="tjmPreneur"
+            required
+          >
+            <UInputNumber
+              v-model="form.tjmPreneur"
+              :min="0"
+              :step="10"
+              class="w-full"
+            />
+          </UFormField>
+
+          <UFormField
+            label="Nombre de jours"
+            name="nombreJours"
+            required
+          >
+            <UInputNumber
+              v-model="form.nombreJours"
+              :min="1"
+              :step="1"
+              class="w-full"
+            />
+          </UFormField>
+        </template>
+
+        <!-- Clôture en Signé comme en Perdu : date du jour par défaut, modifiable -->
+        <UFormField
+          v-if="form.statut === 'signe' || form.statut === 'perdu'"
+          label="Date de clôture"
+          name="dateCloture"
+          :required="form.statut === 'signe'"
+        >
+          <UInput
+            v-model="form.dateCloture"
+            type="date"
+            class="w-full"
+          />
+        </UFormField>
       </UForm>
     </template>
 
@@ -82,7 +141,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { FormError } from '@nuxt/ui'
+import type { FormError, SelectMenuItem } from '@nuxt/ui'
 
 type CodeStatut = keyof typeof LIBELLES_STATUT
 
@@ -98,35 +157,71 @@ const idFormulaire = useId()
 // Seuls statuts qu'une opportunité non qualifiée peut prendre (même règle que la route)
 const STATUTS_SANS_QUALIFICATION: CodeStatut[] = ['signal', 'perdu', 'en_pause']
 
-// Champs exigés par la base pour passer en Signé, absents de la fiche
-const champsSignatureManquants = computed(() => [
-  ...(props.opportunite.preneur ? [] : ['preneur']),
-  ...(props.opportunite.tjmPreneur === undefined ? ['TJM preneur'] : []),
-  ...(props.opportunite.nombreJours === undefined ? ['nombre de jours'] : [])
-])
-
-// Tous les statuts sauf l'actuel ; Signé grisé tant qu'il manque un champ de signature
+// Tous les statuts sauf l'actuel
 const statutsProposes = computed(() => {
   const qualifiee = Boolean(props.opportunite.qualifieePar)
   return optionsDe(LIBELLES_STATUT)
     .filter(option => option.value !== props.opportunite.codes.statut)
     .filter(option => qualifiee || STATUTS_SANS_QUALIFICATION.includes(option.value))
-    .map((option) => {
-      if (option.value !== 'signe' || !champsSignatureManquants.value.length) return option
-      return { ...option, disabled: true, description: `Manque : ${champsSignatureManquants.value.join(', ')}` }
-    })
 })
 
-// Saisie de la fenêtre : statut choisi (code en base), puis les champs propres à Perdu et à En pause
-const form = reactive<{ statut?: CodeStatut, raisonPerte: string, dateRelance: string }>({
+// Preneurs possibles (calculés par la route de détail) : membres positionnés et profils extérieurs sollicités.
+// La valeur d'une ligne est « membre:12 » ou « exterieur:3 », pour savoir de quelle liste elle vient.
+const preneursProposes = computed<SelectMenuItem[][]>(() => {
+  const { membres, profilsExterieurs } = props.opportunite.preneursPossibles
+  return [
+    [
+      { type: 'label', label: 'Membres positionnés' },
+      ...membres.map(m => ({ value: `membre:${m.id}`, label: m.libelle }))
+    ],
+    [
+      { type: 'label', label: 'Profils extérieurs sollicités' },
+      ...profilsExterieurs.map(p => ({ value: `exterieur:${p.id}`, label: p.libelle }))
+    ]
+  ]
+})
+
+// Saisie de la fenêtre : statut choisi (code en base), puis les champs propres à Perdu, En pause et Signé
+const form = reactive<{
+  statut?: CodeStatut
+  raisonPerte: string
+  dateRelance: string
+  preneur?: string
+  tjmPreneur?: number
+  nombreJours?: number
+  dateCloture: string
+}>({
   statut: undefined,
   raisonPerte: '',
-  dateRelance: ''
+  dateRelance: '',
+  preneur: undefined,
+  tjmPreneur: undefined,
+  nombreJours: undefined,
+  dateCloture: ''
 })
 
 // Formulaire vidé à chaque ouverture, pour ne pas reprendre la saisie d'une fois précédente
 watch(ouverte, (valeur) => {
-  if (valeur) Object.assign(form, { statut: undefined, raisonPerte: '', dateRelance: '' })
+  if (valeur) {
+    Object.assign(form, {
+      statut: undefined, raisonPerte: '', dateRelance: '',
+      preneur: undefined, tjmPreneur: undefined, nombreJours: undefined, dateCloture: ''
+    })
+  }
+})
+
+// Signé ou Perdu choisi : date de clôture du jour (ou celle de la fiche) et, pour Signé, les champs de clôture
+// déjà enregistrés (opportunité rouverte). La saisie en cours n'est jamais écrasée.
+watch(() => form.statut, (statut) => {
+  if (statut !== 'signe' && statut !== 'perdu') return
+  const aujourdhui = new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 10)
+  form.dateCloture ||= props.opportunite.dateCloture ?? aujourdhui
+  if (statut !== 'signe') return
+  const { preneurMembreId, preneurProfilExterieurId } = props.opportunite.codes
+  if (preneurMembreId) form.preneur ??= `membre:${preneurMembreId}`
+  else if (preneurProfilExterieurId) form.preneur ??= `exterieur:${preneurProfilExterieurId}`
+  form.tjmPreneur ??= props.opportunite.tjmPreneur
+  form.nombreJours ??= props.opportunite.nombreJours
 })
 
 // Erreurs affichées sous les champs concernés, avant tout envoi
@@ -139,12 +234,26 @@ function valider(etat: typeof form): FormError[] {
   if (etat.statut === 'en_pause' && !etat.dateRelance) {
     erreurs.push({ name: 'dateRelance', message: 'La date de relance est obligatoire' })
   }
+  if (etat.statut === 'signe') {
+    if (!etat.preneur) erreurs.push({ name: 'preneur', message: 'Choisir le preneur' })
+    if (!etat.tjmPreneur) erreurs.push({ name: 'tjmPreneur', message: 'Le TJM preneur est obligatoire' })
+    if (!etat.nombreJours || !Number.isInteger(etat.nombreJours)) {
+      erreurs.push({ name: 'nombreJours', message: 'Indiquer un nombre de jours entier' })
+    }
+    if (!etat.dateCloture) erreurs.push({ name: 'dateCloture', message: 'La date de clôture est obligatoire' })
+  }
   return erreurs
 }
 
 const enregistrement = ref(false)
 
-// N'envoie que le champ propre au statut choisi ; la page recharge la fiche (badge, champs, fil)
+// Preneur au format de la route : un seul des deux identifiants
+function identifiantPreneur() {
+  const [type, id] = (form.preneur ?? '').split(':')
+  return type === 'membre' ? { preneurMembreId: id } : { preneurProfilExterieurId: id }
+}
+
+// N'envoie que les champs propres au statut choisi ; la page recharge la fiche (badge, champs, fil)
 async function enregistrer() {
   enregistrement.value = true
   try {
@@ -152,8 +261,11 @@ async function enregistrer() {
       method: 'PATCH',
       body: {
         statut: form.statut,
-        ...(form.statut === 'perdu' ? { raisonPerte: form.raisonPerte.trim() } : {}),
-        ...(form.statut === 'en_pause' ? { dateRelance: form.dateRelance } : {})
+        ...(form.statut === 'perdu' ? { raisonPerte: form.raisonPerte.trim(), dateCloture: form.dateCloture || undefined } : {}),
+        ...(form.statut === 'en_pause' ? { dateRelance: form.dateRelance } : {}),
+        ...(form.statut === 'signe'
+          ? { ...identifiantPreneur(), tjmPreneur: form.tjmPreneur, nombreJours: form.nombreJours, dateCloture: form.dateCloture }
+          : {})
       }
     })
     emit('modifie')
