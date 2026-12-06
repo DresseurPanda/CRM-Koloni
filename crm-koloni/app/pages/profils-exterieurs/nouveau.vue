@@ -2,11 +2,11 @@
   <UContainer class="py-8 max-w-2xl">
     <div class="mb-4">
       <UButton
-        label="Retour aux profils extérieurs"
+        label="Retour aux consultants"
         icon="i-lucide-arrow-left"
         color="neutral"
         variant="ghost"
-        to="/profils-exterieurs"
+        to="/consultants"
       />
     </div>
 
@@ -154,7 +154,7 @@
 
       <footer class="flex items-center justify-end gap-3 pt-4">
         <UButton
-          to="/profils-exterieurs"
+          to="/consultants"
           variant="ghost"
           color="neutral"
         >
@@ -209,7 +209,7 @@ async function creerProfil() {
     }
 
     toast.add({ title: 'Profil extérieur enregistré avec succès', color: 'success' })
-    router.push('/profils-exterieurs')
+    router.push('/consultants')
   } catch {
     toast.add({ title: 'Erreur lors de l’enregistrement', color: 'error' })
   } finally {
