@@ -3,9 +3,14 @@
   Aucune prop : l'utilisateur est lu via useAuth()
 -->
 <template>
-  <div class="text-sm font-medium">
+  <UButton
+    variant="link"
+    color="neutral"
+    to="/profil"
+    class="px-2 text-sm font-medium"
+  >
     {{ nomComplet }} <span class="text-muted">({{ libelleRole }})</span>
-  </div>
+  </UButton>
 </template>
 
 <script lang="ts" setup>

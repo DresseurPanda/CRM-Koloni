@@ -51,9 +51,12 @@ const { refresh } = useAuth()
 async function onSubmit(event: FormSubmitEvent<Schema>) {
   loading.value = true
   try {
-    await $fetch('/api/auth/login', { method: 'POST', body: event.data })
+    const resultat = await $fetch<{ disponibiliteAConfirmer: boolean }>('/api/auth/login', {
+      method: 'POST',
+      body: event.data
+    })
     await refresh()
-    await navigateTo('/')
+    await navigateTo(resultat.disponibiliteAConfirmer ? '/profil?confirmerDispo=1' : '/')
   } catch (error) {
     const message = (error as { data?: { statusMessage?: string } }).data?.statusMessage
     toast.add({ title: 'Connexion impossible', description: message, color: 'error' })

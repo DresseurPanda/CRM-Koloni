@@ -63,6 +63,22 @@ export interface CompteDetail {
   actif: boolean
 }
 
+// ProfilMembre — fiche du membre connecté, modifiable uniquement par lui-même
+export interface ProfilMembre {
+  id: string
+  nom: string
+  prenom: string
+  mail: string
+  telephone?: string
+  lienLinkedin?: string
+  ville?: string
+  disponibilite: Disponibilite
+  dateDisponibilite?: string
+  dispoConfirmeeLe?: string
+  notes?: string
+  disponibiliteAConfirmer: boolean
+}
+
 // CompteursComptes — totaux affichés en tête de la page d'administration
 export interface CompteursComptes {
   actifs: number
