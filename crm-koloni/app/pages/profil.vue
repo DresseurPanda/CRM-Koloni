@@ -12,28 +12,74 @@
         @submit="enregistrerProfil"
       >
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <UFormField label="Nom" name="nom" required>
-            <UInput v-model="form.nom" class="w-full" />
+          <UFormField
+            label="Nom"
+            name="nom"
+            required
+          >
+            <UInput
+              v-model="form.nom"
+              class="w-full"
+            />
           </UFormField>
-          <UFormField label="Prénom" name="prenom" required>
-            <UInput v-model="form.prenom" class="w-full" />
+          <UFormField
+            label="Prénom"
+            name="prenom"
+            required
+          >
+            <UInput
+              v-model="form.prenom"
+              class="w-full"
+            />
           </UFormField>
-          <UFormField label="Mail" name="mail" required>
-            <UInput v-model="form.mail" type="email" class="w-full" />
+          <UFormField
+            label="Mail"
+            name="mail"
+            required
+          >
+            <UInput
+              v-model="form.mail"
+              type="email"
+              class="w-full"
+            />
           </UFormField>
-          <UFormField label="Téléphone" name="telephone">
-            <UInput v-model="form.telephone" type="tel" class="w-full" />
+          <UFormField
+            label="Téléphone"
+            name="telephone"
+          >
+            <UInput
+              v-model="form.telephone"
+              type="tel"
+              class="w-full"
+            />
           </UFormField>
-          <UFormField label="Ville" name="ville">
-            <UInput v-model="form.ville" class="w-full" />
+          <UFormField
+            label="Ville"
+            name="ville"
+          >
+            <UInput
+              v-model="form.ville"
+              class="w-full"
+            />
           </UFormField>
-          <UFormField label="Lien LinkedIn" name="lienLinkedin">
-            <UInput v-model="form.lienLinkedin" type="url" class="w-full" />
+          <UFormField
+            label="Lien LinkedIn"
+            name="lienLinkedin"
+          >
+            <UInput
+              v-model="form.lienLinkedin"
+              type="url"
+              class="w-full"
+            />
           </UFormField>
         </div>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <UFormField label="Disponibilité" name="disponibilite" required>
+          <UFormField
+            label="Disponibilité"
+            name="disponibilite"
+            required
+          >
             <USelect
               v-model="form.disponibilite"
               :items="DISPONIBILITES"
@@ -46,16 +92,32 @@
             name="dateDisponibilite"
             required
           >
-            <UInput v-model="form.dateDisponibilite" type="date" class="w-full" />
+            <UInput
+              v-model="form.dateDisponibilite"
+              type="date"
+              class="w-full"
+            />
           </UFormField>
         </div>
 
-        <UFormField label="Notes" name="notes">
-          <UTextarea v-model="form.notes" :rows="5" class="w-full" />
+        <UFormField
+          label="Notes"
+          name="notes"
+        >
+          <UTextarea
+            v-model="form.notes"
+            :rows="5"
+            class="w-full"
+          />
         </UFormField>
 
         <div>
-          <UButton type="submit" label="Enregistrer" icon="i-lucide-save" :loading="enregistrement" />
+          <UButton
+            type="submit"
+            label="Enregistrer"
+            icon="i-lucide-save"
+            :loading="enregistrement"
+          />
         </div>
       </UForm>
     </CarteTitree>
@@ -77,7 +139,11 @@
             v-if="DISPONIBILITES_DATEES.includes(form.disponibilite)"
             :label="form.disponibilite === 'en_mission' ? 'Date de fin de mission' : 'Date de disponibilité'"
           >
-            <UInput v-model="form.dateDisponibilite" type="date" class="w-full" />
+            <UInput
+              v-model="form.dateDisponibilite"
+              type="date"
+              class="w-full"
+            />
           </UFormField>
         </div>
       </template>
@@ -88,7 +154,11 @@
           variant="outline"
           @click="fenetreDisponibilite = false"
         />
-        <UButton label="Confirmer" :loading="enregistrement" @click="confirmerDisponibilite" />
+        <UButton
+          label="Confirmer"
+          :loading="enregistrement"
+          @click="confirmerDisponibilite"
+        />
       </template>
     </UModal>
   </UContainer>
