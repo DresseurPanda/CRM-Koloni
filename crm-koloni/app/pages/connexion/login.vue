@@ -56,7 +56,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
       body: event.data
     })
     await refresh()
-    await navigateTo(resultat.disponibiliteAConfirmer ? '/profil?confirmerDispo=1' : '/')
+    await navigateTo(resultat.disponibiliteAConfirmer ? '/profil' : '/')
   } catch (error) {
     const message = (error as { data?: { statusMessage?: string } }).data?.statusMessage
     toast.add({ title: 'Connexion impossible', description: message, color: 'error' })

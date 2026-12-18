@@ -181,8 +181,8 @@ const DISPONIBILITES_RADIO = Object.entries(LIBELLES_DISPONIBILITE).map(([value,
   value
 }))
 
-const route = useRoute()
 const toast = useToast()
+const { refresh: rafraichirSession } = useAuth()
 const { data: profil, refresh } = await useFetch<ProfilMembre>('/api/profil', {
   default: () => undefined
 })
@@ -212,7 +212,8 @@ watch(profil, (valeur) => {
   form.notes = valeur.notes ?? ''
 }, { immediate: true })
 
-const fenetreDisponibilite = ref(route.query.confirmerDispo === '1' || profil.value?.disponibiliteAConfirmer === true)
+// Ouverte tant que la disponibilité n'a jamais été déclarée ou date de plus de 30 jours
+const fenetreDisponibilite = ref(profil.value?.disponibiliteAConfirmer === true)
 const enregistrement = ref(false)
 
 function valider(): FormError[] {
@@ -246,7 +247,8 @@ async function enregistrerProfil() {
         notes: form.notes || null
       }
     })
-    await refresh()
+    // La session porte le nom et le mail affichés dans l'en-tête
+    await Promise.all([refresh(), rafraichirSession()])
     toast.add({ title: 'Profil enregistré', color: 'success' })
   } catch (error) {
     const message = (error as { data?: { statusMessage?: string } }).data?.statusMessage
