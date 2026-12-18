@@ -48,6 +48,7 @@ interface LigneOpportunite {
   date_qualification: string | null
   date_ouverture_exterieur: string | null
   positionne: boolean
+  preneur_profil_exterieur_id: string | null
 }
 
 interface LigneFil {
@@ -94,6 +95,7 @@ export default defineEventHandler(async (event) => {
           AND p.etat <> 'retire'
       ) AS positionne,
       o.preneur_membre_id::text,
+      o.preneur_profil_exterieur_id::text,
       COALESCE(pm.prenom || ' ' || pm.nom, pe.prenom || ' ' || pe.nom) AS preneur,
       o.tjm_annonce::text, o.tjm_client::text, o.tjm_preneur::text, o.duree_annoncee_mois::text, o.nombre_jours,
       o.charge, o.ville, o.mode, o.timing, o.mode_candidature, o.mode_candidature_precision,
@@ -131,7 +133,7 @@ export default defineEventHandler(async (event) => {
     positionne: o.positionne
   })
 
-  const [technologies, contacts, positionnements, notes, fil] = await Promise.all([
+  const [technologies, contacts, positionnements, notes, fil, profilsSollicites] = await Promise.all([
     // La technologie principale d'abord
     sql<{ nom: string, principale: boolean }[]>`
       SELECT t.nom, ot.est_principale AS principale
@@ -188,6 +190,14 @@ export default defineEventHandler(async (event) => {
       CROSS JOIN LATERAL (SELECT to_char(horodatage AT TIME ZONE 'Europe/Paris', 'YYYY-MM-DD"T"HH24:MI') AS date) d
       -- À heure égale (données saisies dans la même transaction), l'ordre d'insertion départage
       ORDER BY horodatage DESC, ordre DESC
+    `,
+    // Profils extérieurs sollicités sur cette opportunité
+    sql<{ id: string, nom: string, prenom: string }[]>`
+      SELECT pe.id::text, pe.nom, pe.prenom
+      FROM profil_exterieur_opportunite peo
+      JOIN profil_exterieur pe ON pe.id = peo.profil_exterieur_id
+      WHERE peo.opportunite_id = ${id}
+      ORDER BY pe.prenom, pe.nom
     `
   ])
 
@@ -239,9 +249,18 @@ export default defineEventHandler(async (event) => {
       niveauDiffusion: o.niveau_diffusion,
       clientFinalId: nullEnUndefined(o.client_final_id),
       apporteurId: o.apporteur_id,
-      moteurId: nullEnUndefined(o.moteur_id)
+      moteurId: nullEnUndefined(o.moteur_id),
+      preneurMembreId: nullEnUndefined(o.preneur_membre_id),
+      preneurProfilExterieurId: nullEnUndefined(o.preneur_profil_exterieur_id)
     },
     technologies,
+    preneursPossibles: {
+      membres: positionnements.filter(p => p.etat !== 'retire').map(p => ({ id: p.membre_id, libelle: `${p.prenom} ${p.nom}` })),
+      profilsExterieurs: profilsSollicites.map(p => ({
+        id: p.id,
+        libelle: `${p.prenom} ${p.nom}`
+      }))
+    },
     contacts: contacts.map(c => ({
       id: c.id,
       nom: c.nom,

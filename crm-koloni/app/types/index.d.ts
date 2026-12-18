@@ -71,6 +71,10 @@ interface OpportuniteDetail {
   technologies: { nom: string, principale: boolean }[]
   contacts: { id: string, nom: string, prenom: string, role?: string, entreprise?: string, mail?: string, telephone?: string }[]
   positionnements: PositionnementOpportunite[]
+  preneursPossibles: {
+    membres: { id: string, libelle: string }[]
+    profilsExterieurs: { id: string, libelle: string }[]
+  }
   notes: { id: string, auteur: string, date: string, contenu: string }[] // date AAAA-MM-JJTHH:MM
   fil: { date: string, auteur: string, titre: string, detail?: string }[] // du plus récent au plus ancien
 }
