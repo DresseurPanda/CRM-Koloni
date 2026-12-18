@@ -218,8 +218,14 @@ watch(() => form.statut, (statut) => {
   form.dateCloture ||= props.opportunite.dateCloture ?? aujourdhui
   if (statut !== 'signe') return
   const { preneurMembreId, preneurProfilExterieurId } = props.opportunite.codes
-  if (preneurMembreId) form.preneur ??= `membre:${preneurMembreId}`
-  else if (preneurProfilExterieurId) form.preneur ??= `exterieur:${preneurProfilExterieurId}`
+  // Ancien preneur repris seulement s'il fait encore partie des preneurs possibles (pas désisté entre-temps)
+  const { membres, profilsExterieurs } = props.opportunite.preneursPossibles
+  const preneurPrecedent = membres.some(m => m.id === preneurMembreId)
+    ? `membre:${preneurMembreId}`
+    : profilsExterieurs.some(p => p.id === preneurProfilExterieurId)
+      ? `exterieur:${preneurProfilExterieurId}`
+      : undefined
+  form.preneur ??= preneurPrecedent
   form.tjmPreneur ??= props.opportunite.tjmPreneur
   form.nombreJours ??= props.opportunite.nombreJours
 })
