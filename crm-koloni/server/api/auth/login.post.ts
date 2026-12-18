@@ -10,6 +10,7 @@ interface LigneMembre {
   role: Role
   actif: boolean
   mot_de_passe_hash: string | null
+  disponibilite_a_confirmer: boolean
 }
 
 const schema = z.object({
@@ -25,7 +26,8 @@ export default defineEventHandler(async (event) => {
   const sql = useDb(event)
 
   const [membre] = await sql<LigneMembre[]>`
-    SELECT id::text, nom, prenom, mail, role, actif, mot_de_passe_hash
+    SELECT id::text, nom, prenom, mail, role, actif, mot_de_passe_hash,
+           (dispo_confirmee_le IS NULL OR dispo_confirmee_le < CURRENT_DATE - 30) AS disponibilite_a_confirmer
     FROM membre
     WHERE lower(mail) = lower(${mail})
   `
@@ -40,5 +42,9 @@ export default defineEventHandler(async (event) => {
     role: membre.role
   })
 
-  return { id: membre.id, role: membre.role }
+  return {
+    id: membre.id,
+    role: membre.role,
+    disponibiliteAConfirmer: membre.disponibilite_a_confirmer
+  }
 })
