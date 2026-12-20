@@ -241,7 +241,10 @@ INSERT INTO profil_exterieur_opportunite (profil_exterieur_id, opportunite_id, s
   (7, 2, 3, '2026-09-15', 'presente'),
   (4, 3, 5, '2026-09-09', 'sans_reponse_profil'),
   (5, 7, 1, '2026-09-11', 'sans_retour_client'),
-  (8, 6, 4, '2026-09-17', 'retenu'),
+  -- Présenté seulement : le preneur de l'opportunité 6 est un membre
+  (8, 6, 4, '2026-09-17', 'presente'),
+  -- Sollicitation en cours par le moteur de l'opportunité 2 : pas encore d'issue
+  (6, 2, 3, '2026-09-20', NULL),
   -- Le profil 2, écarté sur l'opportunité 2, est le preneur de l'opportunité 7 : sa sollicitation y est obligatoire
   (2, 7, 4, '2026-08-10', 'retenu');
 
