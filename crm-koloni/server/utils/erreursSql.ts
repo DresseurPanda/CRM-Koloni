@@ -27,7 +27,8 @@ const MESSAGES: Record<string, string> = {
   chk_membre_date_disponibilite: 'La date ne s\'indique que pour un membre en mission ou à l\'écoute',
   chk_membre_ville_format: 'La ville ne peut pas être vide',
   chk_contact_linkedin: 'Lien LinkedIn invalide',
-  chk_profil_ext_linkedin: 'Lien LinkedIn invalide'
+  chk_profil_ext_linkedin: 'Lien LinkedIn invalide',
+  chk_profil_ext_niveau: 'Niveau inconnu'
 }
 
 // Erreur levée par un trigger pour signaler un oubli de l'application (auteur non défini) : jamais montrée à l'utilisateur

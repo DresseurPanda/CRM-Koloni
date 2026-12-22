@@ -65,6 +65,16 @@ export const LIBELLES_ETAT_POSITIONNEMENT = {
   retire: 'Retiré'
 } as const
 
+// Issue de la sollicitation d'un profil extérieur sur une opportunité ; vide tant qu'elle est en cours
+export const LIBELLES_ISSUE_SOLLICITATION = {
+  presente: 'Présenté',
+  retenu: 'Retenu',
+  ecarte_client: 'Écarté par le client',
+  indisponible: 'Indisponible',
+  sans_reponse_profil: 'Sans réponse du profil',
+  sans_retour_client: 'Sans retour du client'
+} as const
+
 // Codes d'une liste, au format attendu par z.enum (au moins un élément)
 export const codesDe = <T extends Record<string, string>>(libelles: T) =>
   Object.keys(libelles) as [keyof T & string, ...(keyof T & string)[]]
