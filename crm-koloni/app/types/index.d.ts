@@ -163,6 +163,44 @@ interface ProfilExterieurListe {
   dateSollicitation?: string // AAAA-MM-JJ de la dernière sollicitation ; absente si jamais sollicité
 }
 
+// ChampsProfilExterieur — saisie du formulaire de création et de modification d'un profil extérieur
+interface ChampsProfilExterieur {
+  prenom: string
+  nom: string
+  moyenContact: string // mail, téléphone ou autre canal ; obligatoire
+  lienLinkedin: string
+  niveau?: keyof ListesOpportunite['LIBELLES_NIVEAU']
+  experiencesCles: string
+  ville: string
+  disponibilite: string // texte libre : « Immédiate », « À partir du … »
+  tjm?: number
+  technologies: string[] // noms ; une technologie inconnue est créée à l'enregistrement
+}
+
+// SollicitationProfil — sollicitation d'un profil extérieur sur une opportunité
+interface SollicitationProfil {
+  opportuniteId: string
+  titre: string
+  statut: StatutOpportunite
+  sollicitePar: string
+  date: string // AAAA-MM-JJ
+  issue?: keyof ListesOpportunite['LIBELLES_ISSUE_SOLLICITATION'] // absente : sollicitation en cours
+  libelleIssue?: string
+}
+
+// ProfilExterieurDetail — fiche d'un profil extérieur (GET /api/profils-exterieurs/:id)
+interface ProfilExterieurDetail extends Omit<ChampsProfilExterieur, 'lienLinkedin' | 'experiencesCles' | 'ville' | 'disponibilite'> {
+  id: string
+  lienLinkedin?: string
+  libelleNiveau?: string
+  experiencesCles?: string
+  ville?: string
+  disponibilite?: string
+  auteur: string // membre qui a saisi la fiche
+  dateCreation: string // AAAA-MM-JJ
+  sollicitations: SollicitationProfil[] // de la plus récente à la plus ancienne
+}
+
 // PersonneListee — personne affichée en puce dans ListePersonnes
 interface PersonneListee {
   id: string
