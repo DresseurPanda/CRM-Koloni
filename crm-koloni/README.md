@@ -30,7 +30,7 @@ openssl rand -hex 32
 bun run dev
 ```
 
-L'application est alors accessible sur [http://localhost:3000](http://localhost:3000). Toute navigation redirige vers `/login` tant que l'utilisateur n'est pas connecté (middleware d'authentification global).
+L'application est alors accessible sur [http://localhost:3000](http://localhost:3000). Toute navigation redirige vers `/connexion/login` tant que l'utilisateur n'est pas connecté (middleware d'authentification global).
 
 ## Scripts disponibles
 
