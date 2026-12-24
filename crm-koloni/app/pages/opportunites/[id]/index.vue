@@ -1,6 +1,6 @@
 <!--
   Fiche d'une opportunité : résumé, conditions, technologies, contacts,
-  positionnements, notes et fil (historique des statuts et journal d'actions réunis)
+  positionnements, profils extérieurs sollicités, notes et fil (historique des statuts et journal d'actions réunis)
 -->
 <template>
   <UContainer class="py-8 max-w-4xl">
@@ -284,6 +284,12 @@
             </p>
           </div>
         </CarteTitree>
+
+        <!-- Profil sollicité ou issue changée : la fiche est rechargée (carte et fil) -->
+        <SollicitationsOpportunite
+          :opportunite="opportunite"
+          @modifie="refresh"
+        />
 
         <CarteTitree
           icon="i-lucide-notebook-pen"

@@ -112,16 +112,4 @@ async function recharger() {
   await refresh()
   version.value++
 }
-
-// Couleur de l'issue d'une sollicitation ; sans issue, elle est en cours
-const COULEURS_ISSUE: Record<keyof typeof LIBELLES_ISSUE_SOLLICITATION, NuxtUiColor> = {
-  presente: 'info',
-  retenu: 'success',
-  ecarte_client: 'error',
-  indisponible: 'warning',
-  sans_reponse_profil: 'warning',
-  sans_retour_client: 'warning'
-}
-
-const couleurIssue = (issue?: keyof typeof LIBELLES_ISSUE_SOLLICITATION) => (issue ? COULEURS_ISSUE[issue] : 'neutral')
 </script>

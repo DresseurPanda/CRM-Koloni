@@ -41,6 +41,8 @@ interface OpportuniteDetail {
     qualifier: boolean
     sePositionner: boolean
     choisirProfils: boolean
+    solliciterProfil: boolean
+    changerIssue: boolean
     changerStatut: boolean
     cloturer: boolean
     ajouterNote: boolean
@@ -71,6 +73,7 @@ interface OpportuniteDetail {
   technologies: { nom: string, principale: boolean }[]
   contacts: { id: string, nom: string, prenom: string, role?: string, entreprise?: string, mail?: string, telephone?: string }[]
   positionnements: PositionnementOpportunite[]
+  sollicitations: SollicitationOpportunite[]
   preneursPossibles: {
     membres: { id: string, libelle: string }[]
     profilsExterieurs: { id: string, libelle: string }[]
@@ -175,6 +178,17 @@ interface ChampsProfilExterieur {
   disponibilite: string // texte libre : « Immédiate », « À partir du … »
   tjm?: number
   technologies: string[] // noms ; une technologie inconnue est créée à l'enregistrement
+}
+
+// SollicitationOpportunite — profil extérieur sollicité sur une opportunité, vu depuis la fiche de l'opportunité
+interface SollicitationOpportunite {
+  profilId: string
+  nom: string
+  prenom: string
+  sollicitePar: string
+  date: string // AAAA-MM-JJ
+  issue?: keyof ListesOpportunite['LIBELLES_ISSUE_SOLLICITATION'] // absente : sollicitation en cours
+  libelleIssue?: string
 }
 
 // SollicitationProfil — sollicitation d'un profil extérieur sur une opportunité
