@@ -2,11 +2,11 @@
   <UContainer class="py-8 max-w-2xl">
     <div class="mb-4">
       <UButton
-        label="Retour aux profils extérieurs"
+        label="Retour aux consultants"
         icon="i-lucide-arrow-left"
         color="neutral"
         variant="ghost"
-        to="/profils-exterieurs"
+        to="/consultants"
       />
     </div>
 
