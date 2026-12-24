@@ -192,10 +192,12 @@ export default defineEventHandler(async (event) => {
       ORDER BY horodatage DESC, ordre DESC
     `,
     // Profils extérieurs sollicités sur cette opportunité
-    sql<{ id: string, nom: string, prenom: string }[]>`
-      SELECT pe.id::text, pe.nom, pe.prenom
+    sql<{ id: string, nom: string, prenom: string, sollicite_par: string, date: string, issue: string | null }[]>`
+      SELECT pe.id::text, pe.nom, pe.prenom, m.prenom || ' ' || m.nom AS sollicite_par,
+             to_char(peo.date_sollicitation, 'YYYY-MM-DD') AS date, peo.issue
       FROM profil_exterieur_opportunite peo
       JOIN profil_exterieur pe ON pe.id = peo.profil_exterieur_id
+      JOIN membre m ON m.id = peo.sollicite_par_id
       WHERE peo.opportunite_id = ${id}
       ORDER BY pe.prenom, pe.nom
     `
@@ -279,6 +281,15 @@ export default defineEventHandler(async (event) => {
       etatCode: p.etat,
       date: p.date,
       commentaire: nullEnUndefined(p.commentaire)
+    })),
+    sollicitations: profilsSollicites.map(p => ({
+      profilId: p.id,
+      nom: p.nom,
+      prenom: p.prenom,
+      sollicitePar: p.sollicite_par,
+      date: p.date,
+      issue: nullEnUndefined(p.issue),
+      libelleIssue: libelleIssueSollicitation(p.issue)
     })),
     notes,
     fil: fil.map(e => e.genre === 'statut'
