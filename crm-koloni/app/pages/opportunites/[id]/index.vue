@@ -90,6 +90,12 @@
       />
 
       <div class="space-y-5">
+        <!-- Preneur extérieur passé à « Retenu » : la fiche est rechargée et le rappel disparaît -->
+        <RappelIssuePreneur
+          :opportunite="opportunite"
+          @modifie="refresh"
+        />
+
         <!-- Résumé et conditions : une liste de champs chacune (voir resume et conditions) -->
         <CarteTitree
           v-for="bloc in blocs"
