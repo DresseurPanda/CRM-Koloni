@@ -155,7 +155,21 @@ interface EntrepriseCliente {
   nom: string
 }
 
-// ProfilExterieurListe — ligne de la liste des profils extérieurs (GET /api/profils-exterieurs)
+// ConsultantListe — ligne de la vue unifiée membres et profils extérieurs (GET /api/consultants)
+interface ConsultantListe {
+  id: string
+  origine: 'membre' | 'exterieur'
+  nom: string
+  prenom: string
+  technologies: string[]
+  ville?: string
+  lienLinkedin?: string
+  disponibilite?: string // code pour un membre, texte libre pour un profil extérieur
+  actif: boolean
+  dateSollicitation?: string // AAAA-MM-JJ de la dernière sollicitation, uniquement pour un profil extérieur
+}
+
+// ProfilExterieurListe — profil extérieur proposé à la sollicitation (GET /api/profils-exterieurs)
 interface ProfilExterieurListe {
   id: string
   nom: string

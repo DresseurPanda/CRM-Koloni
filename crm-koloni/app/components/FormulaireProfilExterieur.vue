@@ -159,7 +159,7 @@
     <footer class="flex items-center justify-end gap-3 pt-4">
       <UButton
         v-if="!profilId"
-        to="/profils-exterieurs"
+        to="/consultants"
         variant="ghost"
         color="neutral"
       >
