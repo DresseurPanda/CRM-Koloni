@@ -6,6 +6,8 @@ export type ActionOpportunite
   = | 'qualifier'
     | 'sePositionner'
     | 'choisirProfils'
+    | 'solliciterProfil'
+    | 'changerIssue'
     | 'changerStatut'
     | 'cloturer'
     | 'ajouterNote'
@@ -60,6 +62,8 @@ export const calculerActionsAutoriseesOpportunite = ({
     qualifier: statut === 'signal' && !qualifiee && (administrateur || apporteur),
     sePositionner: statut === 'signal' || statut === 'matching',
     choisirProfils: !administrateur && (apporteur || moteur),
+    solliciterProfil: administrateur || moteur,
+    changerIssue: administrateur || apporteur || moteur,
     changerStatut: membreAutoriseAChangerStatut,
     cloturer: membreAutoriseAChangerStatut,
     ajouterNote: true,

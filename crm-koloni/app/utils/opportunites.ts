@@ -44,3 +44,16 @@ export const ETATS_POSITIONNEMENT: CategoriePersonne[] = Object.entries(COULEURS
   label: LIBELLES_ETAT_POSITIONNEMENT[code as keyof typeof LIBELLES_ETAT_POSITIONNEMENT],
   color
 }))
+
+// Couleur de l'issue de la sollicitation d'un profil extérieur ; sans issue, elle est en cours
+const COULEURS_PAR_ISSUE: Record<keyof typeof LIBELLES_ISSUE_SOLLICITATION, NuxtUiColor> = {
+  presente: 'info',
+  retenu: 'success',
+  ecarte_client: 'error',
+  indisponible: 'warning',
+  sans_reponse_profil: 'warning',
+  sans_retour_client: 'warning'
+}
+
+export const couleurIssue = (issue?: keyof typeof LIBELLES_ISSUE_SOLLICITATION): NuxtUiColor =>
+  issue ? COULEURS_PAR_ISSUE[issue] : 'neutral'

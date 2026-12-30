@@ -7,6 +7,7 @@
 
 import {
   LIBELLES_ETAT_POSITIONNEMENT,
+  LIBELLES_ISSUE_SOLLICITATION,
   LIBELLES_MODE,
   LIBELLES_MODE_CANDIDATURE,
   LIBELLES_NIVEAU,
@@ -43,6 +44,7 @@ export const libelleTiming = libelle(LIBELLES_TIMING)
 export const libelleModeCandidature = libelle(LIBELLES_MODE_CANDIDATURE)
 export const libelleNiveauDiffusion = libelleObligatoire(LIBELLES_NIVEAU_DIFFUSION)
 export const libelleEtatPositionnement = libelleObligatoire(LIBELLES_ETAT_POSITIONNEMENT)
+export const libelleIssueSollicitation = libelle(LIBELLES_ISSUE_SOLLICITATION)
 export const libelleTypeAction = (code: string) => TYPES_ACTION[code] ?? code
 
 // Les colonnes vides arrivent en null ; les types du front attendent des champs absents (undefined)

@@ -24,7 +24,7 @@ Puis remplacer les valeurs de `POSTGRES_PASSWORD` et de `KOLONI_APP_PASSWORD` da
 | `KOLONI_APP_PASSWORD` | aucun (obligatoire) | Mot de passe du rôle `koloni_app`, celui de l'application. |
 | `POSTGRES_PORT` | `5432` | Port publié sur la machine. À changer si un autre Postgres utilise déjà le 5432. |
 
-L'application se connecte avec le rôle `koloni_app`, qui peut lire, ajouter et modifier, mais jamais supprimer (sauf corriger le rattachement d'une technologie ou d'un contact à une opportunité). L'historique des statuts et le journal sont remplis automatiquement par des triggers, et en ajout seul : l'application ne peut ni les modifier ni les supprimer. Les droits sont définis dans `007_roles.sql`.
+L'application se connecte avec le rôle `koloni_app`, qui peut lire, ajouter et modifier, mais jamais supprimer (sauf corriger le rattachement d'une technologie ou d'un contact à une opportunité, ou d'une technologie à un profil extérieur). L'historique des statuts et le journal sont remplis automatiquement par des triggers, et en ajout seul : l'application ne peut ni les modifier ni les supprimer. Les droits sont définis dans `007_roles.sql`.
 
 ## Lancer la base
 

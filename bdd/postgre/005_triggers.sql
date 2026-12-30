@@ -141,7 +141,8 @@ CREATE TRIGGER trg_opportunite_verifie_qualificateur
 -- -----------------------------------------------------------------------------
 -- L'auteur est le membre posé par SET LOCAL app.current_membre_id dans la transaction. 
 -- Pour une note, un positionnement ou une sollicitation, la ligne porte déjà son auteur, 
--- qui sert de repli. Pour un contact, une entreprise ou un profil extérieur, 
+-- qui sert de repli (sauf au changement d'issue d'une sollicitation, qui peut venir d'un autre
+-- membre que celui qui a sollicité). Pour un contact, une entreprise ou un profil extérieur,
 -- rien n'en porte : l'écriture est refusée sans auteur.
 -- Les changements de statut ne passent pas par ici : historique_statut s'en charge.
 
@@ -211,19 +212,35 @@ CREATE TRIGGER trg_journal_note
     FOR EACH ROW
     EXECUTE FUNCTION fn_journal_note();
 
--- Profil extérieur sollicité pour une opportunité
+-- Profil extérieur sollicité pour une opportunité, puis changement de l'issue de la sollicitation.
+-- L'auteur d'un changement d'issue est celui qui agit, pas celui qui a sollicité : aucun repli.
 CREATE FUNCTION fn_journal_sollicitation() RETURNS TRIGGER AS $$
 BEGIN
-    INSERT INTO journal_action (opportunite_id, profil_exterieur_id, auteur_id, type_action, commentaire)
-    VALUES (NEW.opportunite_id, NEW.profil_exterieur_id, fn_membre_courant(NEW.sollicite_par_id),
-            'profil_exterieur_contacte', 'Profil extérieur sollicité');
+    IF TG_OP = 'INSERT' THEN
+        INSERT INTO journal_action (opportunite_id, profil_exterieur_id, auteur_id, type_action, commentaire)
+        VALUES (NEW.opportunite_id, NEW.profil_exterieur_id, fn_membre_courant(NEW.sollicite_par_id),
+                'profil_exterieur_contacte', 'Profil extérieur sollicité');
+    ELSIF NEW.issue IS DISTINCT FROM OLD.issue THEN
+        INSERT INTO journal_action (opportunite_id, profil_exterieur_id, auteur_id, type_action, commentaire)
+        VALUES (NEW.opportunite_id, NEW.profil_exterieur_id, fn_membre_courant(),
+                'profil_exterieur_contacte',
+                CASE NEW.issue
+                    WHEN 'presente' THEN 'Issue : présenté'
+                    WHEN 'retenu' THEN 'Issue : retenu'
+                    WHEN 'ecarte_client' THEN 'Issue : écarté par le client'
+                    WHEN 'indisponible' THEN 'Issue : indisponible'
+                    WHEN 'sans_reponse_profil' THEN 'Issue : sans réponse du profil'
+                    WHEN 'sans_retour_client' THEN 'Issue : sans retour du client'
+                    ELSE 'Issue : en cours'
+                END);
+    END IF;
 
     RETURN NULL;
 END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER trg_journal_sollicitation
-    AFTER INSERT ON profil_exterieur_opportunite
+    AFTER INSERT OR UPDATE OF issue ON profil_exterieur_opportunite
     FOR EACH ROW
     EXECUTE FUNCTION fn_journal_sollicitation();
 

@@ -17,6 +17,8 @@ const MESSAGES: Record<string, string> = {
   uq_positionnement_membre_opportunite: 'Ce membre est déjà positionné sur cette opportunité',
   opportunite_contact_pkey: 'Ce contact est déjà rattaché à cette opportunité',
   opportunite_contact_contact_id_fkey: 'Contact introuvable',
+  profil_exterieur_opportunite_pkey: 'Ce profil est déjà sollicité sur cette opportunité',
+  profil_exterieur_opportunite_profil_exterieur_id_fkey: 'Profil extérieur introuvable',
   chk_opp_raison_perte_obligatoire: 'La raison de la perte est obligatoire',
   chk_opp_date_relance_obligatoire: 'La date de relance est obligatoire pour une opportunité en pause',
   chk_opp_signe_complet: 'Le preneur, son TJM et le nombre de jours sont obligatoires pour une opportunité signée',
@@ -27,7 +29,8 @@ const MESSAGES: Record<string, string> = {
   chk_membre_date_disponibilite: 'La date ne s\'indique que pour un membre en mission ou à l\'écoute',
   chk_membre_ville_format: 'La ville ne peut pas être vide',
   chk_contact_linkedin: 'Lien LinkedIn invalide',
-  chk_profil_ext_linkedin: 'Lien LinkedIn invalide'
+  chk_profil_ext_linkedin: 'Lien LinkedIn invalide',
+  chk_profil_ext_niveau: 'Niveau inconnu'
 }
 
 // Erreur levée par un trigger pour signaler un oubli de l'application (auteur non défini) : jamais montrée à l'utilisateur

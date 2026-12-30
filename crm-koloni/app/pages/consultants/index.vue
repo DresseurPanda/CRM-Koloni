@@ -65,21 +65,86 @@
           </div>
         </div>
 
+        <!-- Onglets et tri : appliqués tout de suite, sans passer par « Valider » -->
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <UTabs
+            v-model="onglet"
+            :items="onglets"
+            :content="false"
+            color="neutral"
+            class="w-full sm:w-auto"
+          />
+          <ListeDeroulanteLibellee
+            v-model="tri"
+            label="Trier par"
+            :items="TRIS"
+          />
+        </div>
+
         <UTable
-          :data="consultantsFiltres"
+          :data="consultantsAffiches"
           :columns="columns"
+          empty="Aucun consultant ne correspond à la recherche."
         >
-          <template #details-cell="{ row }">
-            <UButton
-              v-if="row.original.origine === 'exterieur'"
-              label="Détails"
-              trailing-icon="i-lucide-external-link"
-              color="neutral"
-              variant="outline"
-              size="xs"
-              :to="`/profils-exterieurs/${row.original.id}`"
+          <!-- Seul un profil extérieur a une fiche à ouvrir -->
+          <template #consultant-cell="{ row }">
+            <div class="flex flex-wrap items-center gap-2">
+              <ULink
+                v-if="row.original.origine === 'exterieur'"
+                :to="`/profils-exterieurs/${row.original.id}`"
+                class="font-medium text-highlighted underline underline-offset-4 decoration-dotted hover:text-primary"
+              >
+                {{ row.original.prenom }} {{ row.original.nom }}
+              </ULink>
+              <span
+                v-else
+                class="font-medium text-highlighted"
+              >{{ row.original.prenom }} {{ row.original.nom }}</span>
+              <UBadge
+                :label="ORIGINES[row.original.origine].libelle"
+                :color="ORIGINES[row.original.origine].couleur"
+                :icon="ORIGINES[row.original.origine].icone"
+                variant="subtle"
+                size="sm"
+              />
+            </div>
+            <p
+              v-if="row.original.ville"
+              class="mt-1"
+            >
+              {{ row.original.ville }}
+            </p>
+          </template>
+
+          <template #technologies-cell="{ row }">
+            <div
+              v-if="row.original.technologies.length"
+              class="flex flex-wrap gap-1"
+            >
+              <UBadge
+                v-for="technologie in row.original.technologies.slice(0, TECHNOLOGIES_VISIBLES)"
+                :key="technologie"
+                :label="technologie"
+                color="neutral"
+                variant="soft"
+              />
+              <UBadge
+                v-if="row.original.technologies.length > TECHNOLOGIES_VISIBLES"
+                :label="`+${row.original.technologies.length - TECHNOLOGIES_VISIBLES}`"
+                :title="row.original.technologies.slice(TECHNOLOGIES_VISIBLES).join(', ')"
+                color="neutral"
+                variant="outline"
+              />
+            </div>
+            <span v-else>—</span>
+          </template>
+
+          <template #actif-cell="{ row }">
+            <UBadge
+              :label="row.original.actif ? 'Actif' : 'Inactif'"
+              :color="row.original.actif ? 'success' : 'neutral'"
+              variant="subtle"
             />
-            <span v-else class="text-muted">—</span>
           </template>
         </UTable>
       </div>
@@ -88,7 +153,7 @@
 </template>
 
 <script setup lang="ts">
-import type { TableColumn } from '@nuxt/ui'
+import type { TableColumn, TabsItem } from '@nuxt/ui'
 import { LIBELLES_DISPONIBILITE } from '#shared/types/utilisateur'
 
 interface Filtres {
@@ -97,22 +162,43 @@ interface Filtres {
   ville?: string
 }
 
+// Badge de chaque origine : membre du collectif ou profil extérieur
+// Bleu et orange restent distincts pour les daltoniens, et ne se confondent pas avec le vert de « Actif »
+const ORIGINES = {
+  membre: { libelle: 'Interne', couleur: 'info', icone: 'i-lucide-house' },
+  exterieur: { libelle: 'Externe', couleur: 'warning', icone: 'i-lucide-globe' }
+} as const
+
+const TRIS = [
+  { label: 'Nom', value: 'nom' },
+  { label: 'Ville', value: 'ville' },
+  { label: 'Dernière sollicitation', value: 'sollicitation' }
+]
+
+// Au-delà, les technologies sont résumées par « +N »
+const TECHNOLOGIES_VISIBLES = 3
+
 const { data: consultants, error } = await useFetch<ConsultantListe[]>('/api/consultants', { default: () => [] })
 
-const columns = computed<TableColumn<ConsultantListe>[]>(() => [
-  { id: 'nomComplet', header: 'Nom et prénom', accessorFn: c => `${c.prenom} ${c.nom}` },
-  { id: 'origine', header: 'Type', accessorFn: c => c.origine === 'membre' ? 'Membre du collectif' : 'Profil extérieur' },
-  { id: 'technologies', header: 'Technologies', accessorFn: c => c.technologies.join(', ') },
-  { id: 'disponibilite', header: 'Disponibilité', accessorFn: c => disponibiliteAffichee(c) },
-  { accessorKey: 'ville', header: 'Ville' },
-  { id: 'dateSollicitation', header: 'Dernière sollicitation', accessorFn: c => formaterDate(c.dateSollicitation) },
-  { id: 'actif', header: 'État', accessorFn: c => c.actif ? 'Actif' : 'Inactif' },
-  { id: 'details', header: 'Détails' }
-])
+// whitespace-normal : les textes longs passent à la ligne au lieu d'élargir le tableau
+const columns: TableColumn<ConsultantListe>[] = [
+  { id: 'consultant', header: 'Consultant', meta: { class: { td: 'whitespace-normal' } } },
+  { id: 'technologies', header: 'Technologies', meta: { class: { td: 'whitespace-normal' } } },
+  {
+    id: 'disponibilite',
+    header: 'Disponibilité',
+    accessorFn: c => disponibiliteAffichee(c) || '—',
+    meta: { class: { td: 'whitespace-normal' } }
+  },
+  { id: 'dateSollicitation', header: 'Sollicité le', accessorFn: c => formaterDate(c.dateSollicitation) || '—' },
+  { id: 'actif', header: 'État' }
+]
 
 const recherche = ref('')
 const filtres = reactive<Filtres>({})
 const filtresAppliques = ref<Filtres>({})
+const onglet = ref<string | number>('tous')
+const tri = ref('nom')
 
 function disponibiliteAffichee(consultant: ConsultantListe) {
   if (!consultant.disponibilite) return ''
@@ -133,19 +219,45 @@ const consultantsFiltres = computed(() => {
   const { technologie, disponibilite, ville } = filtresAppliques.value
   return consultants.value.filter((consultant) => {
     const dispo = disponibiliteAffichee(consultant)
-    return (!terme || [
+    const textes = [
       consultant.nom,
       consultant.prenom,
-      consultant.origine === 'membre' ? 'membre du collectif' : 'profil extérieur',
+      ORIGINES[consultant.origine].libelle,
       ...consultant.technologies,
       dispo,
       consultant.ville ?? ''
-    ].some(v => v.toLowerCase().includes(terme)))
+    ]
+    return (!terme || textes.some(v => v.toLowerCase().includes(terme)))
       && (!technologie || consultant.technologies.includes(technologie))
       && (!disponibilite || dispo.toLowerCase().includes(disponibilite.trim().toLowerCase()))
       && (!ville || consultant.ville === ville)
   })
 })
+
+// Le nombre affiché dans chaque onglet tient compte de la recherche et des filtres
+const onglets = computed<TabsItem[]>(() => {
+  const nombre = (origine: ConsultantListe['origine']) => consultantsFiltres.value.filter(c => c.origine === origine).length
+  return [
+    { label: 'Tous', value: 'tous', badge: consultantsFiltres.value.length },
+    { label: 'Internes', value: 'membre', badge: nombre('membre') },
+    { label: 'Externes', value: 'exterieur', badge: nombre('exterieur') }
+  ]
+})
+
+const consultantsAffiches = computed(() => {
+  const liste = consultantsFiltres.value.filter(c => onglet.value === 'tous' || c.origine === onglet.value)
+  // La liste arrive déjà triée par nom ; à égalité, cet ordre est gardé
+  if (tri.value === 'ville') return liste.sort((a, b) => comparer(a.ville, b.ville))
+  // De la plus récente à la plus ancienne
+  if (tri.value === 'sollicitation') return liste.sort((a, b) => comparer(a.dateSollicitation, b.dateSollicitation, -1))
+  return liste
+})
+
+// Les valeurs absentes vont toujours à la fin, quel que soit le sens
+function comparer(a: string | undefined, b: string | undefined, sens: 1 | -1 = 1) {
+  if (!a || !b) return Number(!a) - Number(!b)
+  return a.localeCompare(b, 'fr') * sens
+}
 
 function valider() {
   filtresAppliques.value = { ...filtres }
@@ -154,6 +266,8 @@ function valider() {
 function reinitialiser() {
   recherche.value = ''
   Object.assign(filtres, { technologie: undefined, disponibilite: undefined, ville: undefined })
+  onglet.value = 'tous'
+  tri.value = 'nom'
   valider()
 }
 </script>

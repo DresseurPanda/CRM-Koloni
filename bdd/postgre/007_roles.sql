@@ -26,5 +26,6 @@ GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO koloni_app;
 REVOKE UPDATE ON historique_statut, journal_action FROM koloni_app;
 
 -- Seule exception à l'absence de suppression : corriger un rattachement
--- (technologie ou contact ajouté par erreur sur une opportunité).
-GRANT DELETE ON opportunite_technologie, opportunite_contact TO koloni_app;
+-- (technologie ou contact rattaché par erreur à une opportunité, technologie
+-- retirée d'un profil extérieur).
+GRANT DELETE ON opportunite_technologie, opportunite_contact, profil_exterieur_technologie TO koloni_app;

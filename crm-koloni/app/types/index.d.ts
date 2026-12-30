@@ -41,6 +41,8 @@ interface OpportuniteDetail {
     qualifier: boolean
     sePositionner: boolean
     choisirProfils: boolean
+    solliciterProfil: boolean
+    changerIssue: boolean
     changerStatut: boolean
     cloturer: boolean
     ajouterNote: boolean
@@ -71,6 +73,7 @@ interface OpportuniteDetail {
   technologies: { nom: string, principale: boolean }[]
   contacts: { id: string, nom: string, prenom: string, role?: string, entreprise?: string, mail?: string, telephone?: string }[]
   positionnements: PositionnementOpportunite[]
+  sollicitations: SollicitationOpportunite[]
   preneursPossibles: {
     membres: { id: string, libelle: string }[]
     profilsExterieurs: { id: string, libelle: string }[]
@@ -164,6 +167,66 @@ interface ConsultantListe {
   disponibilite?: string // code pour un membre, texte libre pour un profil extérieur
   actif: boolean
   dateSollicitation?: string // AAAA-MM-JJ de la dernière sollicitation, uniquement pour un profil extérieur
+}
+
+// ProfilExterieurListe — profil extérieur proposé à la sollicitation (GET /api/profils-exterieurs)
+interface ProfilExterieurListe {
+  id: string
+  nom: string
+  prenom: string
+  technologies: string[]
+  ville?: string
+  disponibilite?: string // texte libre : « Immédiate », « À partir du … »
+  dateSollicitation?: string // AAAA-MM-JJ de la dernière sollicitation ; absente si jamais sollicité
+}
+
+// ChampsProfilExterieur — saisie du formulaire de création et de modification d'un profil extérieur
+interface ChampsProfilExterieur {
+  prenom: string
+  nom: string
+  moyenContact: string // mail, téléphone ou autre canal ; obligatoire
+  lienLinkedin: string
+  niveau?: keyof ListesOpportunite['LIBELLES_NIVEAU']
+  experiencesCles: string
+  ville: string
+  disponibilite: string // texte libre : « Immédiate », « À partir du … »
+  tjm?: number
+  technologies: string[] // noms ; une technologie inconnue est créée à l'enregistrement
+}
+
+// SollicitationOpportunite — profil extérieur sollicité sur une opportunité, vu depuis la fiche de l'opportunité
+interface SollicitationOpportunite {
+  profilId: string
+  nom: string
+  prenom: string
+  sollicitePar: string
+  date: string // AAAA-MM-JJ
+  issue?: keyof ListesOpportunite['LIBELLES_ISSUE_SOLLICITATION'] // absente : sollicitation en cours
+  libelleIssue?: string
+}
+
+// SollicitationProfil — sollicitation d'un profil extérieur sur une opportunité
+interface SollicitationProfil {
+  opportuniteId: string
+  titre: string
+  statut: StatutOpportunite
+  sollicitePar: string
+  date: string // AAAA-MM-JJ
+  issue?: keyof ListesOpportunite['LIBELLES_ISSUE_SOLLICITATION'] // absente : sollicitation en cours
+  libelleIssue?: string
+}
+
+// ProfilExterieurDetail — fiche d'un profil extérieur (GET /api/profils-exterieurs/:id)
+interface ProfilExterieurDetail extends Omit<ChampsProfilExterieur, 'lienLinkedin' | 'experiencesCles' | 'ville' | 'disponibilite'> {
+  id: string
+  lienLinkedin?: string
+  libelleNiveau?: string
+  experiencesCles?: string
+  ville?: string
+  disponibilite?: string
+  auteur: string // membre qui a saisi la fiche
+  dateCreation: string // AAAA-MM-JJ
+  sollicitations: SollicitationProfil[] // de la plus récente à la plus ancienne
 }
 
 // PersonneListee — personne affichée en puce dans ListePersonnes

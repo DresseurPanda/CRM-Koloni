@@ -79,6 +79,15 @@
             />
           </UFormField>
 
+          <!-- Simple avertissement : la clôture reste possible -->
+          <UAlert
+            v-if="preneurNonRetenu"
+            color="warning"
+            variant="subtle"
+            icon="i-lucide-triangle-alert"
+            :description="`L'issue de la sollicitation de ${preneurNonRetenu.prenom} ${preneurNonRetenu.nom} sur cette opportunité est « ${preneurNonRetenu.libelleIssue ?? 'En cours'} ». Pensez à la mettre à jour.`"
+          />
+
           <UFormField
             label="TJM preneur (€)"
             name="tjmPreneur"
@@ -199,6 +208,11 @@ const form = reactive<{
   nombreJours: undefined,
   dateCloture: ''
 })
+
+// Sollicitation du profil extérieur choisi comme preneur, si son issue n'est pas « Retenu »
+const preneurNonRetenu = computed(() =>
+  props.opportunite.sollicitations.find(s => form.preneur === `exterieur:${s.profilId}` && s.issue !== 'retenu')
+)
 
 // Formulaire vidé à chaque ouverture, pour ne pas reprendre la saisie d'une fois précédente
 watch(ouverte, (valeur) => {
