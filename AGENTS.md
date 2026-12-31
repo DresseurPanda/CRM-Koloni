@@ -127,8 +127,8 @@ Ne pas écrire directement en base : l'essentiel des droits du tableau ci-dessus
 | Consultants | `/consultants` | Chercher un membre ou un profil extérieur |
 | Nouveau profil extérieur | `/profils-exterieurs/nouveau` | Créer une fiche |
 | Contacts | `/contacts`, `/contacts/nouveau` | Chercher ou créer un contact client |
-| Mon profil | `/profil` | Modifier ses informations et sa disponibilité |
-| Comptes | `/comptes` | Gérer les membres (administrateur) |
+| Mon profil | `/profil` | Modifier ses informations et sa disponibilité ; le membre y change lui-même son mot de passe |
+| Comptes | `/comptes` | Gérer les membres, réinitialiser un mot de passe (administrateur) |
 
 Sur la page d'une opportunité :
 
