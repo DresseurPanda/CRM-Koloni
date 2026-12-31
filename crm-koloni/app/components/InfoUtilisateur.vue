@@ -7,9 +7,14 @@
     variant="link"
     color="neutral"
     to="/profil"
+    icon="i-lucide-user"
     class="px-2 text-sm font-medium"
+    :ui="{ leadingIcon: 'sm:hidden' }"
   >
-    {{ nomComplet }} <span class="text-muted">({{ libelleRole }})</span>
+    <!-- Sur mobile, une icône remplace le nom, trop long pour l'en-tête ; un lecteur d'écran le lit toujours. -->
+    <span class="sr-only sm:not-sr-only">
+      {{ nomComplet }} <span class="text-muted">({{ libelleRole }})</span>
+    </span>
   </UButton>
 </template>
 
