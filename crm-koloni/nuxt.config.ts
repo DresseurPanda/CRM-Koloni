@@ -54,7 +54,7 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
-    // Connexion PostgreSQL, surchargée par NUXT_DATABASE_HOST, NUXT_DATABASE_PORT, etc.
+    // Ces valeurs sont remplacées par les variables NUXT_DATABASE_HOST, NUXT_DATABASE_PORT, etc.
     database: {
       host: 'localhost',
       port: '5432',
@@ -64,6 +64,9 @@ export default defineNuxtConfig({
     },
     // Cookie de session de nuxt-auth-utils, chiffré avec une clé dérivée de NUXT_APP_SECRET
     session: {
+      // La session dure 2 jours (en secondes) après la connexion : naviguer dans le CRM ne la prolonge pas,
+      // seul un changement de profil la renouvelle, car il réécrit le cookie.
+      maxAge: 60 * 60 * 24 * 2,
       cookie: {
         sameSite: 'lax',
         secure: process.env.NODE_ENV === 'production'
@@ -74,8 +77,8 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-01-15',
 
   vite: {
-    // Dépendances pré-compilées dès le démarrage : sinon Vite les découvre au premier chargement
-    // d'une page qui les utilise (zod sur la connexion, les devtools) et recharge la page
+    // Ces dépendances sont pré-compilées dès le démarrage : sinon, Vite les découvre au premier chargement
+    // d'une page qui les utilise (zod sur la connexion, les devtools) et recharge la page.
     optimizeDeps: {
       include: ['zod', '@vue/devtools-core']
     }
