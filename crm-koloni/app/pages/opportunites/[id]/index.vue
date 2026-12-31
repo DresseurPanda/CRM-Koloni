@@ -26,7 +26,8 @@
             Signalée le {{ formaterDate(opportunite.dateSignal) }} par {{ opportunite.apporteur }}
           </p>
         </div>
-        <div class="flex items-center gap-2">
+        <!-- Sur mobile, les boutons et le statut passent à la ligne pour ne pas dépasser de l'écran. -->
+        <div class="flex flex-wrap items-center gap-2">
           <UButton
             v-if="opportunite.actionsAutorisees.qualifier"
             label="Qualifier"
