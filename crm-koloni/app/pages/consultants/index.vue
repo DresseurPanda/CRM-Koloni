@@ -78,6 +78,7 @@
             :content="false"
             color="neutral"
             class="w-full sm:w-auto"
+            :ui="{ trigger: 'max-sm:px-1.5 max-sm:gap-1', label: 'max-sm:overflow-visible' }"
           />
           <ListeDeroulanteLibellee
             v-model="tri"
@@ -119,6 +120,21 @@
             >
               {{ row.original.ville }}
             </p>
+            <!-- Sur mobile, les autres colonnes sont cachées : leurs informations passent sous le nom. -->
+            <div class="mt-1 space-y-1 text-xs md:hidden">
+              <p v-if="row.original.technologies.length">
+                {{ row.original.technologies.join(', ') }}
+              </p>
+              <p v-if="disponibiliteAffichee(row.original)">
+                {{ disponibiliteAffichee(row.original) }}
+              </p>
+              <p v-if="row.original.dateSollicitation">
+                Sollicité le {{ formaterDate(row.original.dateSollicitation) }}
+              </p>
+              <p v-if="!row.original.actif">
+                Inactif
+              </p>
+            </div>
           </template>
 
           <template #technologies-cell="{ row }">
@@ -186,18 +202,26 @@ const TECHNOLOGIES_VISIBLES = 3
 // Charge les membres et les profils extérieurs, réunis dans une seule liste.
 const { data: consultants, error } = await useFetch<ConsultantListe[]>('/api/consultants', { default: () => [] })
 
+// Cache une colonne sur mobile, où son contenu est affiché sous le nom.
+const GRAND_ECRAN = 'max-md:hidden'
+
 // Avec whitespace-normal, les textes longs passent à la ligne au lieu d'élargir le tableau.
 const columns: TableColumn<ConsultantListe>[] = [
   { id: 'consultant', header: 'Consultant', meta: { class: { td: 'whitespace-normal' } } },
-  { id: 'technologies', header: 'Technologies', meta: { class: { td: 'whitespace-normal' } } },
+  { id: 'technologies', header: 'Technologies', meta: { class: { th: GRAND_ECRAN, td: `whitespace-normal ${GRAND_ECRAN}` } } },
   {
     id: 'disponibilite',
     header: 'Disponibilité',
     accessorFn: c => disponibiliteAffichee(c) || '—',
-    meta: { class: { td: 'whitespace-normal' } }
+    meta: { class: { th: GRAND_ECRAN, td: `whitespace-normal ${GRAND_ECRAN}` } }
   },
-  { id: 'dateSollicitation', header: 'Sollicité le', accessorFn: c => formaterDate(c.dateSollicitation) || '—' },
-  { id: 'actif', header: 'État' }
+  {
+    id: 'dateSollicitation',
+    header: 'Sollicité le',
+    accessorFn: c => formaterDate(c.dateSollicitation) || '—',
+    meta: { class: { th: GRAND_ECRAN, td: GRAND_ECRAN } }
+  },
+  { id: 'actif', header: 'État', meta: { class: { th: GRAND_ECRAN, td: GRAND_ECRAN } } }
 ]
 
 // Retient le texte de la recherche, appliqué à chaque frappe.
