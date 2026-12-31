@@ -23,6 +23,8 @@ interface Opportunite {
   apporteur: string // membre qui amène l'opportunité (obligatoire)
   temperature?: Temperature
   dateSignal: string // date de détection de l'opportunité (AAAA-MM-JJ)
+  raisonPerte?: string
+  dateRelance?: string
 }
 
 // OpportuniteDetail : décrit la fiche complète d'une opportunité, avec les libellés (GET /api/opportunites/:id).

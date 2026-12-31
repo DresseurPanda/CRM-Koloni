@@ -92,6 +92,24 @@ const colonnesTableau = computed<TableColumn<Opportunite>[]>(() => [
     }
   })),
 
+  // Les vues Perdues et Relance exposent le détail métier porté par chaque ligne.
+  ...(props.opportunites.some(o => o.raisonPerte)
+    ? [{
+        id: 'raisonPerte',
+        header: 'Raison de la perte',
+        meta: { class: { th: 'min-w-48', td: 'text-sm' } },
+        cell: ({ row }: { row: { original: Opportunite } }) => row.original.raisonPerte ?? ''
+      } as TableColumn<Opportunite>]
+    : []),
+  ...(props.opportunites.some(o => o.dateRelance)
+    ? [{
+        id: 'dateRelance',
+        header: 'Date de relance',
+        meta: { class: { th: 'w-32 text-center', td: 'text-center text-sm' } },
+        cell: ({ row }: { row: { original: Opportunite } }) => row.original.dateRelance ? formaterDate(row.original.dateRelance) : ''
+      } as TableColumn<Opportunite>]
+    : []),
+
   // L'apporteur est affiché en texte simple.
   {
     accessorKey: 'apporteur',
