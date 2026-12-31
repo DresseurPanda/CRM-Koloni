@@ -1,6 +1,6 @@
 <!--
   Fiche d'une technologie : son nom et sa famille (ETL, BI…) sont modifiables (EF-19).
-  On y arrive notamment après avoir créé la technologie depuis le formulaire d'une opportunité.
+  On y arrive depuis la fiche d'une opportunité, ou après avoir créé la technologie.
   Accès : tout membre connecté.
 -->
 <template>

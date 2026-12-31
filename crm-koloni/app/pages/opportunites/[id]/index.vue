@@ -115,10 +115,12 @@
                 {{ champ.label }}
               </dt>
               <dd class="font-medium text-highlighted wrap-break-word">
+                <!-- Une page du CRM s'ouvre sur place, un site extérieur dans un nouvel onglet. -->
                 <ULink
-                  v-if="champ.lien && champ.valeur"
-                  :to="champ.valeur"
-                  target="_blank"
+                  v-if="champ.lien"
+                  :to="champ.lien"
+                  :target="champ.lien.startsWith('/') ? undefined : '_blank'"
+                  class="text-highlighted underline underline-offset-4 decoration-dotted hover:text-primary"
                 >
                   {{ champ.valeur }}
                 </ULink>
@@ -134,17 +136,22 @@
           icon="i-lucide-code"
           title="Technologies"
         >
-          <!-- La route trie déjà les technologies, la principale en premier. -->
+          <!-- La route trie déjà les technologies, la principale en premier. Chacune mène à sa fiche. -->
           <div
             v-if="opportunite.technologies.length"
             class="flex flex-wrap gap-2"
           >
-            <UBadge
+            <NuxtLink
               v-for="techno in opportunite.technologies"
-              :key="techno.nom"
-              :variant="techno.principale ? 'solid' : 'soft'"
-              :label="techno.principale ? `${techno.nom} (principale)` : techno.nom"
-            />
+              :key="techno.id"
+              :to="`/technologies/${techno.id}`"
+            >
+              <UBadge
+                :variant="techno.principale ? 'solid' : 'soft'"
+                :label="techno.principale ? `${techno.nom} (principale)` : techno.nom"
+                trailing-icon="i-lucide-chevron-right"
+              />
+            </NuxtLink>
           </div>
           <p
             v-else
@@ -500,7 +507,7 @@ const blocs = computed(() => {
         { label: 'Température', valeur: o.temperature },
         // Quand le client final est inconnu, on montre son secteur et sa taille à la place.
         o.clientFinal
-          ? { label: 'Client final', valeur: o.clientFinal }
+          ? { label: 'Client final', valeur: o.clientFinal, lien: `/entreprises/${o.codes.clientFinalId}` }
           : { label: 'Client final (inconnu)', valeur: [o.clientFinalSecteur, o.clientFinalTaille].filter(Boolean).join(', ') },
         { label: 'Apporteur', valeur: o.apporteur },
         ...(o.saisiPar ? [{ label: 'Saisie par', valeur: o.saisiPar }] : []),
@@ -532,7 +539,7 @@ const blocs = computed(() => {
         { label: 'Timing', valeur: o.timing },
         { label: 'Mode de candidature', valeur: [o.modeCandidature, o.modeCandidaturePrecision].filter(Boolean).join(' — ') },
         { label: 'Niveau de diffusion', valeur: o.niveauDiffusion },
-        { label: 'Lien de l\'annonce extérieure', valeur: o.lienAnnonceExterieure, lien: true }
+        { label: 'Lien de l\'annonce extérieure', valeur: o.lienAnnonceExterieure, lien: o.lienAnnonceExterieure }
       ]
     }
   ]

@@ -51,6 +51,14 @@
           :data="contactsFiltres"
           :columns="columns"
         >
+          <!-- Sur mobile, le poste et l'entreprise passent sous le nom : leurs colonnes sont cachées. -->
+          <template #nomComplet-cell="{ row }">
+            {{ row.original.prenom }} {{ row.original.nom }}
+            <p class="text-xs md:hidden">
+              {{ [row.original.role, row.original.entreprise].filter(Boolean).join(', ') }}
+            </p>
+          </template>
+
           <template #details-cell="{ row }">
             <UButton
               label="Détails"
@@ -75,9 +83,9 @@ const { data: contacts } = await useFetch<Contact[]>('/api/contacts', { default:
 
 // Décrit les colonnes du tableau, de gauche à droite.
 const columns: TableColumn<Contact>[] = [
-  { id: 'nomComplet', header: 'Nom et Prénom', accessorFn: c => `${c.prenom} ${c.nom}` },
-  { accessorKey: 'entreprise', header: 'Entreprise' },
-  { accessorKey: 'role', header: 'Poste' },
+  { id: 'nomComplet', header: 'Nom et Prénom', accessorFn: c => `${c.prenom} ${c.nom}`, meta: { class: { td: 'whitespace-normal' } } },
+  { accessorKey: 'entreprise', header: 'Entreprise', meta: { class: { th: 'max-md:hidden', td: 'max-md:hidden' } } },
+  { accessorKey: 'role', header: 'Poste', meta: { class: { th: 'max-md:hidden', td: 'max-md:hidden' } } },
   { id: 'details', header: 'Détails' }
 ]
 

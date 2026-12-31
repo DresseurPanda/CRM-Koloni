@@ -1,6 +1,6 @@
 <!--
   Création d'un contact client, avec au moins un moyen de le joindre (EF-19).
-  Avec ?opportunite=12 dans l'adresse, la page ramène ensuite sur cette opportunité, pour y rattacher le contact.
+  Avec ?opportunite=12 dans l'adresse, le contact est rattaché à cette opportunité, puis la page y ramène.
   Accès : tout membre connecté.
 -->
 <template>
@@ -149,7 +149,7 @@ const opportuniteId = computed(() => {
   const valeur = route.query.opportunite
   return typeof valeur === 'string' && /^\d+$/.test(valeur) ? valeur : undefined
 })
-// Ramène sur la fiche de l'opportunité, pour y rattacher le contact, ou sur la liste des contacts.
+// Ramène sur la fiche de l'opportunité d'où l'on vient, ou sur la liste des contacts.
 const pageRetour = computed(() => (opportuniteId.value ? `/opportunites/${opportuniteId.value}` : '/contacts'))
 
 // Charge les entreprises clientes de la liste déroulante.
@@ -171,6 +171,17 @@ const form = reactive({
 // Montre l'attente sur le bouton pendant l'envoi.
 const creation = ref(false)
 
+// Rattache le contact créé à l'opportunité d'où l'on vient ; il reste dans les contacts si le rattachement échoue.
+async function rattacherContact(contactId: string) {
+  try {
+    await $fetch(`/api/opportunites/${opportuniteId.value}/contacts`, { method: 'POST', body: { contactId } })
+    toast.add({ title: 'Contact créé et rattaché', color: 'success' })
+  } catch (error) {
+    const message = (error as { data?: { statusMessage?: string } }).data?.statusMessage
+    toast.add({ title: 'Contact créé, mais pas rattaché', description: message, color: 'warning' })
+  }
+}
+
 // Vérifie le nom et le moyen de contact, crée le contact, puis revient à la page d'où l'on vient.
 async function creerContact() {
   if (!form.prenom.trim() || !form.nom.trim()) {
@@ -184,12 +195,9 @@ async function creerContact() {
 
   creation.value = true
   try {
-    await $fetch('/api/contacts', { method: 'POST', body: form })
-    toast.add({
-      title: 'Contact créé avec succès',
-      description: opportuniteId.value ? 'Vous pouvez maintenant le rattacher avec « Ajouter ».' : undefined,
-      color: 'success'
-    })
+    const { id } = await $fetch('/api/contacts', { method: 'POST', body: form })
+    if (opportuniteId.value) await rattacherContact(id)
+    else toast.add({ title: 'Contact créé avec succès', color: 'success' })
     await router.push(pageRetour.value)
   } catch (error) {
     const message = (error as { data?: { statusMessage?: string } }).data?.statusMessage

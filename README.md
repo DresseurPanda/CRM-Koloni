@@ -49,6 +49,7 @@ Le projet est encadré par l'IUT de Blagnac dans le cadre de la **SAE 5.01 : Dé
 
 * [Recueil de besoins](recueil-de-besoin/Recueil_de_Besoins.md)
 * [Cahier des charges](recueil-de-besoin/Cahier%20des%20charges.md) : exigences et découpage en releases
+* [Tutos](documentation/tutos/README.md) : utiliser le CRM pas à pas, avec des captures d'écran
 * [Documentation technique](documentation/DOCUMENTATION-TECHNIQUE.md) : fonctionnement de l'application et façon de la faire évoluer
 * [Glossaire](documentation/GLOSSAIRE.md) : schéma de la base de données
 * [Charte des couleurs](documentation/CHARTE-COULEURS.md)
@@ -78,7 +79,8 @@ Le projet est encadré par l'IUT de Blagnac dans le cadre de la **SAE 5.01 : Dé
 ├── documentation/
 │   ├── CHARTE-COULEURS.md          # Couleurs de l'interface
 │   ├── DOCUMENTATION-TECHNIQUE.md  # Fonctionnement et évolution de l'application
-│   └── GLOSSAIRE.md                # Documentation du schéma de base de données
+│   ├── GLOSSAIRE.md                # Documentation du schéma de base de données
+│   └── tutos/                      # Tutos d'utilisation, un par fonctionnalité
 ├── recueil-de-besoin/
 │   ├── Cahier des charges.md
 │   ├── Recueil_de_Besoins.md

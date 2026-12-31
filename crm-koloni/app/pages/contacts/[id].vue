@@ -71,6 +71,17 @@
             label="Entreprise"
             name="entreprise"
           >
+            <template
+              v-if="contact.entrepriseId"
+              #hint
+            >
+              <ULink
+                :to="`/entreprises/${contact.entrepriseId}`"
+                class="underline underline-offset-4 decoration-dotted"
+              >
+                Voir la fiche
+              </ULink>
+            </template>
             <USelect
               v-model="form.entrepriseId"
               :items="entreprisesDisponibles"
