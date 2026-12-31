@@ -1,7 +1,7 @@
 <!--
   FenetreAjoutContact : rattache un contact existant à une opportunité, dans une fenêtre UModal (EF-19).
   La recherche porte sur le nom, le poste et l'entreprise, sans les contacts déjà rattachés.
-  Un lien permet de créer un contact, puis ramène sur la fiche.
+  Un lien permet de créer un contact, qui est rattaché dès sa création.
   Props :
     opportunite : fiche de l'opportunité, dont on lit l'identifiant et les contacts.
   v-model:open : fenêtre ouverte ou fermée.
