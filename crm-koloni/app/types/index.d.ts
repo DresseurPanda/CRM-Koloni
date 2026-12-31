@@ -74,7 +74,7 @@ interface OpportuniteDetail {
   dateQualification?: string
   dateOuvertureExterieur?: string // absente en interne strict ou avant la qualification
   codes: Record<string, string | undefined> // codes bruts de la base, pour préremplir les formulaires
-  technologies: { nom: string, principale: boolean }[]
+  technologies: { id: string, nom: string, principale: boolean }[]
   contacts: { id: string, nom: string, prenom: string, role?: string, entreprise?: string, mail?: string, telephone?: string }[]
   positionnements: PositionnementOpportunite[]
   sollicitations: SollicitationOpportunite[]

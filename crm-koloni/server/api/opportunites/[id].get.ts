@@ -137,8 +137,8 @@ export default defineEventHandler(async (event) => {
 
   const [technologies, contacts, positionnements, notes, fil, profilsSollicites] = await Promise.all([
     // La technologie principale vient en premier.
-    sql<{ nom: string, principale: boolean }[]>`
-      SELECT t.nom, ot.est_principale AS principale
+    sql<{ id: string, nom: string, principale: boolean }[]>`
+      SELECT t.id::text, t.nom, ot.est_principale AS principale
       FROM opportunite_technologie ot
       JOIN technologie t ON t.id = ot.technologie_id
       WHERE ot.opportunite_id = ${id}

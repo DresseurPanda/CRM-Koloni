@@ -1,6 +1,6 @@
 <!--
   Fiche d'une entreprise cliente : son nom, son secteur, sa taille et sa ville sont modifiables (EF-19).
-  On y arrive notamment après avoir créé l'entreprise depuis le formulaire d'une opportunité.
+  On y arrive depuis la fiche d'une opportunité ou d'un contact, ou après avoir créé l'entreprise.
   Accès : tout membre connecté.
 -->
 <template>
