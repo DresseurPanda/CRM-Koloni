@@ -49,6 +49,7 @@ Le projet est encadré par l'IUT de Blagnac dans le cadre de la **SAE 5.01 : Dé
 
 * [Recueil de besoins](recueil-de-besoin/Recueil_de_Besoins.md)
 * [Cahier des charges](recueil-de-besoin/Cahier%20des%20charges.md) : exigences et découpage en releases
+* [Documentation technique](documentation/DOCUMENTATION-TECHNIQUE.md) : fonctionnement de l'application et façon de la faire évoluer
 * [Glossaire](documentation/GLOSSAIRE.md) : schéma de la base de données
 * [Charte des couleurs](documentation/CHARTE-COULEURS.md)
 * [Issues GitHub](https://github.com/DresseurPanda/CRM-Koloni/issues) : une issue par exigence, regroupées par release
@@ -60,26 +61,28 @@ Le projet est encadré par l'IUT de Blagnac dans le cadre de la **SAE 5.01 : Dé
 ```text
 .
 ├── bdd/
-│   ├── postgre/             # Scripts SQL versionnés (001_, 002_, ... appliqués dans l'ordre) et Docker de la base
-│   └── data/                # Données de dev, ignorées par git (non versionnées)
-├── crm-koloni/              # Application Nuxt
-│   ├── app/                 # Interface (Nuxt UI)
-│   │   ├── pages/           # Écrans, une route par fichier
-│   │   ├── components/      # Composants réutilisables
-│   │   ├── composables/     # Logique partagée entre les pages
-│   │   ├── middleware/      # Contrôle d'accès aux pages
+│   ├── postgre/                    # Scripts SQL versionnés (001_, 002_, ... appliqués dans l'ordre) et Docker de la base
+│   └── data/                       # Données de dev, ignorées par git (non versionnées)
+├── crm-koloni/                     # Application Nuxt
+│   ├── app/                        # Interface (Nuxt UI)
+│   │   ├── pages/                  # Écrans, une route par fichier
+│   │   ├── components/             # Composants réutilisables
+│   │   ├── composables/            # Logique partagée entre les pages
+│   │   ├── middleware/             # Contrôle d'accès aux pages
+│   │   ├── plugins/                # Retour à la connexion quand la session expire
 │   │   └── utils/
-│   ├── server/              # API (routes Nitro)
-│   │   ├── api/             # Une route par fichier (ex. opportunites/index.post.ts)
-│   │   └── utils/           # Connexion à la base, session, validation
-│   └── shared/              # Types et utilitaires communs à l'interface et à l'API
+│   ├── server/                     # API (routes Nitro)
+│   │   ├── api/                    # Une route par fichier (ex. opportunites/index.post.ts)
+│   │   └── utils/                  # Connexion à la base, session, validation
+│   └── shared/                     # Types et utilitaires communs à l'interface et à l'API
 ├── documentation/
-│   ├── CHARTE-COULEURS.md   # Couleurs de l'interface
-│   └── GLOSSAIRE.md         # Documentation du schéma de base de données
+│   ├── CHARTE-COULEURS.md          # Couleurs de l'interface
+│   ├── DOCUMENTATION-TECHNIQUE.md  # Fonctionnement et évolution de l'application
+│   └── GLOSSAIRE.md                # Documentation du schéma de base de données
 ├── recueil-de-besoin/
 │   ├── Cahier des charges.md
 │   ├── Recueil_de_Besoins.md
-│   └── maquettes/           # Maquettes des écrans (images et HTML)
+│   └── maquettes/                  # Maquettes des écrans (images et HTML)
 └── README.md
 ```
 
@@ -103,6 +106,18 @@ Corps optionnel expliquant le pourquoi, si le résumé ne suffit pas.
 ```
 
 Types utilisés : `feat` (fonctionnalité), `fix` (correction), `docs` (documentation), `style` (mise en forme sans changement de logique), `chore` (outillage/réorganisation), `refactor` (restructuration sans changement de comportement).
+
+### Commentaires
+
+* **Contenu :** dans le corps du code, expliquer seulement le pourquoi (règle métier, piège, choix surprenant), pas ce que le code dit déjà.
+* **Style :** phrases complètes en français, avec un point final, 120 caractères au plus par ligne. Un nom et sa description se séparent par deux-points. Dans une liste, les deux-points et les textes sont alignés en colonnes.
+* **Routes API :** en-tête en `//` avec le rôle, les droits et les erreurs possibles.
+* **Fichiers partagés** (`utils`, `composables`, `shared`) **:** en-tête en `/** */`, et une ou deux phrases en JSDoc par fonction, sans `@param` ni `@returns`.
+* **Fichiers Vue :** en-tête `<!-- -->` partout. Un composant y décrit ses props et ses événements, une page y indique qui y a accès.
+* **Script d'un fichier Vue :** une phrase en `//` au-dessus de chaque fonction, `computed`, `watch`, variable ou constante, pour dire à quoi elle sert. Une phrase peut valoir pour plusieurs lignes voisines. Les outils de Nuxt (`useToast`, `useRoute`, `useRouter`) n'en ont pas besoin, ni les props et les événements, décrits dans l'en-tête.
+* **Template d'un fichier Vue :** un repère en `<!-- -->` au-dessus des blocs importants (carte, liste, fenêtre).
+* **Exigences :** les références `EF-xx` se citent dans les en-têtes, jamais dans le corps du code.
+* **SQL :** un bandeau par script, et `COMMENT ON` pour ce qui n'est pas évident.
 
 ---
 
