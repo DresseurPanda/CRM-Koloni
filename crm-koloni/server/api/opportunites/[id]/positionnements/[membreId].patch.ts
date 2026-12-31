@@ -2,7 +2,7 @@
 // Une présentation fait passer une opportunité en Signal ou en Matching au statut Proposé.
 // Droits  : apporteur ou moteur, mais pas l'administrateur.
 // Erreurs : 400 donnée invalide ou opportunité non qualifiée, 401 non connecté, 403 droit insuffisant,
-//           404 opportunité ou positionnement introuvable, 409 membre désisté.
+//           404 opportunité ou positionnement introuvable, 409 membre désisté, retenu ou écarté.
 import * as z from 'zod'
 
 const paramsSchema = z.object({
@@ -63,6 +63,14 @@ export default defineEventHandler(async (event) => {
         throw createError({
           statusCode: 409,
           statusMessage: 'Impossible de modifier un positionnement retiré'
+        })
+      }
+
+      // Retenu et écarté sont des décisions finales : présenter le membre ne doit pas les effacer.
+      if (positionnement.etat !== 'positionne' && positionnement.etat !== 'presente') {
+        throw createError({
+          statusCode: 409,
+          statusMessage: 'Impossible de modifier un positionnement retenu ou écarté'
         })
       }
 

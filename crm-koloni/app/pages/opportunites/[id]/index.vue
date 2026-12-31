@@ -271,7 +271,9 @@
                       ({{ pos.etat }})
                     </span>
                   </div>
+                  <!-- Un membre retenu ou écarté n'a pas de bouton : l'API refuse de changer son état. -->
                   <UButton
+                    v-if="pos.etatCode === 'positionne' || pos.etatCode === 'presente'"
                     :label="pos.etatCode === 'presente' ? 'Retirer des présentés' : 'Présenter au client'"
                     :color="pos.etatCode === 'presente' ? 'neutral' : 'primary'"
                     :variant="pos.etatCode === 'presente' ? 'outline' : 'soft'"
