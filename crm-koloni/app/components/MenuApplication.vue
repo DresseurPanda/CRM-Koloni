@@ -1,8 +1,8 @@
 <!--
-  MenuApplication — en-tête de l'application : titre, navigation, utilisateur connecté, thème et déconnexion
+  MenuApplication : affiche l'en-tête de l'application (titre, navigation, membre connecté, thème et déconnexion).
   Sur mobile, la navigation s'ouvre dans un panneau latéral à gauche.
   L'entrée « Comptes » n'apparaît que pour un administrateur.
-  Aucune prop : l'utilisateur est lu via useAuth()
+  Le composant n'a aucune prop : il lit le membre avec useAuth().
 -->
 <template>
   <UHeader
@@ -33,7 +33,7 @@
         />
       </UTooltip>
     </template>
-    <!-- Panneau latéral affiché sur mobile -->
+    <!-- Le slot body est le contenu du panneau latéral, visible sur mobile seulement. -->
     <template #body>
       <UNavigationMenu
         :items="items"
@@ -49,14 +49,16 @@
 <script lang="ts" setup>
 import type { NavigationMenuItem } from '@nuxt/ui'
 
+// Le menu dépend de la connexion et du rôle du membre.
 const { isAuthenticated, isAdmin, logout } = useAuth()
 
-// Ferme la session puis renvoie à la page de connexion
+// Ferme la session, puis renvoie à la page de connexion.
 async function seDeconnecter() {
   await logout()
   await navigateTo('/connexion/login', { replace: true })
 }
 
+// Liste les entrées du menu ; « Comptes » est réservé aux administrateurs.
 const items = computed<NavigationMenuItem[]>(() => [
   { label: 'Dashboard', icon: 'i-lucide-layout-dashboard', to: '/' },
   { label: 'Opportunités', icon: 'i-lucide-briefcase', to: '/opportunites' },
@@ -65,6 +67,6 @@ const items = computed<NavigationMenuItem[]>(() => [
   ...(isAdmin.value ? [{ label: 'Comptes', icon: 'i-lucide-shield', to: '/comptes' }] : [])
 ])
 
-// Liens et icônes en couleur primaire au survol (menu principal et menu mobile)
+// Le menu principal et le menu mobile partagent ces classes, pour réagir de la même façon au survol.
 const UI_LIENS = { link: 'hover:text-primary', linkLeadingIcon: 'group-hover:text-primary' }
 </script>

@@ -1,14 +1,18 @@
-// Champs d'une opportunité saisis dans le formulaire, communs à la création (POST) et à la modification (PATCH)
+/**
+ * Ce fichier valide les champs du formulaire d'une opportunité, communs à la création et à la modification.
+ *
+ * Les codes acceptés viennent des listes de shared/utils/opportunites.ts.
+ */
+
 import * as z from 'zod'
 
 export const schemaOpportunite = z.object({
   titre: z.string().trim().min(1).max(255),
-  // Codes acceptés : ceux des listes de shared/utils/opportunites.ts
   source: z.enum(codesDe(LIBELLES_SOURCE)).optional(),
   typeMission: z.string().trim().max(50).optional(),
   niveauRecherche: z.enum(codesDe(LIBELLES_NIVEAU)).optional(),
   apporteurId: z.string().regex(/^\d+$/),
-  // null quand le champ a été vidé dans le formulaire
+  // Le formulaire envoie null quand le champ a été vidé.
   moteurId: z.string().regex(/^\d+$/).nullish().or(z.literal('')),
   clientFinal: z.string().trim().max(255).optional(),
   clientFinalSecteur: z.string().trim().max(150).optional(),
@@ -32,5 +36,5 @@ export const schemaOpportunite = z.object({
   path: ['technologiePrincipale'],
   message: 'La technologie principale doit faire partie des technologies choisies.'
 })
-  // En interne strict, une opportunité n'a jamais de lien d'annonce extérieure
+  // En interne strict, une opportunité ne s'ouvre jamais à l'extérieur : son lien d'annonce est donc effacé.
   .transform(data => data.niveauDiffusion === 'interne_strict' ? { ...data, lienAnnonceExterieure: undefined } : data)

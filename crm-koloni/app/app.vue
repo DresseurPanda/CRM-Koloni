@@ -1,5 +1,8 @@
+<!--
+  Racine de l'application : elle affiche le menu au-dessus de chaque page.
+  La locale fr met en français les textes des composants Nuxt UI (« Aucun résultat »…).
+-->
 <template>
-  <!-- Textes des composants Nuxt UI en français (« Créer … », « Aucun résultat »…) -->
   <UApp :locale="fr">
     <MenuApplication />
     <NuxtPage />

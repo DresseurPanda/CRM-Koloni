@@ -1,5 +1,8 @@
-// Changement de l'issue d'une sollicitation, par l'apporteur, le moteur ou un administrateur
-// Une issue à null remet la sollicitation en cours ; chaque changement est journalisé par trg_journal_sollicitation.
+// Change l'issue d'une sollicitation ; une issue à null la remet en cours (EF-20).
+// Le trigger trg_journal_sollicitation journalise ce changement.
+// Droits  : apporteur, moteur ou administrateur.
+// Erreurs : 400 donnée invalide, 401 non connecté, 403 droit insuffisant,
+//           404 opportunité introuvable ou profil non sollicité.
 import * as z from 'zod'
 
 const params = z.object({

@@ -1,5 +1,7 @@
-// Fiche complète d'une opportunité : la fiche, ses technologies, contacts, positionnements et notes,
-// sa date d'ouverture à l'extérieur, et le fil qui réunit l'historique des statuts et le journal d'actions
+// Renvoie la fiche complète d'une opportunité et les actions permises au membre connecté (EF-03, EF-06).
+// Le fil réunit l'historique des statuts (EF-08) et le journal d'actions (EF-18).
+// Droits  : tout membre connecté.
+// Erreurs : 400 identifiant invalide, 401 non connecté, 404 opportunité introuvable.
 import * as z from 'zod'
 import { calculerActionsAutoriseesOpportunite } from '../../utils/droitsOpportunite'
 
@@ -61,14 +63,14 @@ interface LigneFil {
   date_relance: string | null
   type_action: string | null
   commentaire: string | null
-  // Membre, profil extérieur ou contact sur lequel porte l'action
+  // C'est le nom du membre, du profil extérieur ou du contact sur lequel porte l'action.
   objet: string | null
 }
 
-// Les colonnes NUMERIC arrivent en texte avec postgres.js
+// postgres.js renvoie les colonnes NUMERIC en texte.
 const nombre = (valeur: string | null) => (valeur === null ? undefined : Number(valeur))
 
-// Détail d'une action du fil : l'objet concerné, puis le commentaire s'il n'en répète pas le titre
+// Le commentaire est omis quand il répète le titre de l'action, comme « Profil présenté ».
 const detailAction = (titre: string, objet: string | null, commentaire: string | null) => {
   const morceaux = [objet, commentaire === titre ? null : commentaire].filter(m => m !== null)
   return morceaux.length > 0 ? morceaux.join(' — ') : undefined
@@ -134,7 +136,7 @@ export default defineEventHandler(async (event) => {
   })
 
   const [technologies, contacts, positionnements, notes, fil, profilsSollicites] = await Promise.all([
-    // La technologie principale d'abord
+    // La technologie principale vient en premier.
     sql<{ nom: string, principale: boolean }[]>`
       SELECT t.nom, ot.est_principale AS principale
       FROM opportunite_technologie ot
@@ -157,7 +159,7 @@ export default defineEventHandler(async (event) => {
       WHERE p.opportunite_id = ${id}
       ORDER BY p.date_positionnement, p.id
     `,
-    // Notes de la plus récente à la plus ancienne
+    // Les notes vont de la plus récente à la plus ancienne.
     sql<{ id: string, auteur: string, date: string, contenu: string }[]>`
       SELECT n.id::text, m.prenom || ' ' || m.nom AS auteur,
              to_char(n.date_redaction AT TIME ZONE 'Europe/Paris', 'YYYY-MM-DD"T"HH24:MI') AS date, n.contenu
@@ -166,7 +168,7 @@ export default defineEventHandler(async (event) => {
       WHERE n.opportunite_id = ${id}
       ORDER BY n.date_redaction DESC, n.id DESC
     `,
-    // Fil : changements de statut et actions du journal, du plus récent au plus ancien
+    // Le fil réunit les changements de statut et les actions du journal, du plus récent au plus ancien.
     sql<LigneFil[]>`
       SELECT date, genre, auteur, ancien_statut, nouveau_statut, motif, date_relance, type_action, commentaire, objet
       FROM (
@@ -191,7 +193,7 @@ export default defineEventHandler(async (event) => {
       -- À heure égale (données saisies dans la même transaction), l'ordre d'insertion départage
       ORDER BY horodatage DESC, ordre DESC
     `,
-    // Profils extérieurs sollicités sur cette opportunité
+    // Cette requête donne les profils extérieurs sollicités sur l'opportunité.
     sql<{ id: string, nom: string, prenom: string, sollicite_par: string, date: string, issue: string | null }[]>`
       SELECT pe.id::text, pe.nom, pe.prenom, m.prenom || ' ' || m.nom AS sollicite_par,
              to_char(peo.date_sollicitation, 'YYYY-MM-DD') AS date, peo.issue
@@ -239,7 +241,7 @@ export default defineEventHandler(async (event) => {
     qualifieePar: nullEnUndefined(o.qualifiee_par),
     dateQualification: nullEnUndefined(o.date_qualification),
     dateOuvertureExterieur: nullEnUndefined(o.date_ouverture_exterieur),
-    // Codes bruts, pour préremplir les formulaires de modification
+    // Les codes bruts servent à préremplir les formulaires de modification.
     codes: {
       statut: o.statut,
       source: nullEnUndefined(o.source),

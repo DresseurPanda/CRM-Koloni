@@ -1,3 +1,8 @@
+<!--
+  Création d'un contact client, avec au moins un moyen de le joindre (EF-19).
+  Avec ?opportunite=12 dans l'adresse, la page ramène ensuite sur cette opportunité, pour y rattacher le contact.
+  Accès : tout membre connecté.
+-->
 <template>
   <UContainer class="py-8 max-w-2xl">
     <div class="mb-4">
@@ -139,16 +144,20 @@ const route = useRoute()
 const router = useRouter()
 const toast = useToast()
 
-// Arrivée depuis une fiche opportunité (?opportunite=12) : retour sur cette fiche, pour y rattacher le contact
+// Lit l'opportunité d'où l'on vient (?opportunite=12), et ignore une valeur qui n'est pas un nombre.
 const opportuniteId = computed(() => {
   const valeur = route.query.opportunite
   return typeof valeur === 'string' && /^\d+$/.test(valeur) ? valeur : undefined
 })
+// Ramène sur la fiche de l'opportunité, pour y rattacher le contact, ou sur la liste des contacts.
 const pageRetour = computed(() => (opportuniteId.value ? `/opportunites/${opportuniteId.value}` : '/contacts'))
 
+// Charge les entreprises clientes de la liste déroulante.
 const { data: entreprises } = await useFetch<EntrepriseCliente[]>('/api/entreprises', { default: () => [] })
+// Propose les entreprises clientes dans la liste déroulante.
 const entreprisesDisponibles = computed(() => entreprises.value.map(e => ({ label: e.nom, value: e.id })))
 
+// Contient la saisie ; l'entreprise est facultative.
 const form = reactive({
   prenom: '',
   nom: '',
@@ -159,8 +168,10 @@ const form = reactive({
   lienLinkedin: ''
 })
 
+// Montre l'attente sur le bouton pendant l'envoi.
 const creation = ref(false)
 
+// Vérifie le nom et le moyen de contact, crée le contact, puis revient à la page d'où l'on vient.
 async function creerContact() {
   if (!form.prenom.trim() || !form.nom.trim()) {
     toast.add({ title: 'Le prénom et le nom sont obligatoires.', color: 'error' })

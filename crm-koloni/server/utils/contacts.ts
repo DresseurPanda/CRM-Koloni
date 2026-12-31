@@ -1,9 +1,8 @@
 /**
- * Validation partagée par les routes des contacts
+ * Ce fichier regroupe la validation partagée par les routes des contacts.
  *
- * Un champ facultatif vide devient NULL. Les règles que la base garantit déjà (au moins un moyen
- * de contact, lien LinkedIn, doublon de LinkedIn) y restent la référence : la route les contrôle
- * pour répondre vite, et erreurSql traduit le refus si une règle lui échappe.
+ * Un champ facultatif vide devient NULL. La base reste la référence : la route contrôle le moyen de contact
+ * et le lien LinkedIn pour répondre vite, et erreurSql traduit les autres refus, comme un doublon de LinkedIn.
  */
 
 import * as z from 'zod'
@@ -27,6 +26,7 @@ export const champsContact = z.object({
     .pipe(z.string().regex(/^https:\/\/.*linkedin\.com\//, 'Lien LinkedIn invalide').nullable()).nullish()
 })
 
+/** Indique si le contact a au moins un mail, un téléphone ou un lien LinkedIn. */
 export const contactAvecMoyenDeContact = (contact: { mail?: string | null, telephone?: string | null, lienLinkedin?: string | null }) =>
   Boolean(contact.mail || contact.telephone || contact.lienLinkedin)
 

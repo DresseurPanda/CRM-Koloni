@@ -1,3 +1,8 @@
+<!--
+  Mon profil : le membre connecté y modifie ses informations et sa disponibilité (EF-22).
+  Une fenêtre lui demande de confirmer sa disponibilité si elle n'a jamais été déclarée ou date de plus de 30 jours.
+  Accès : tout membre connecté, pour lui-même.
+-->
 <template>
   <UContainer class="py-6">
     <CarteTitree
@@ -169,6 +174,7 @@ import type { FormError } from '@nuxt/ui'
 import { DISPONIBILITES_DATEES, LIBELLES_DISPONIBILITE } from '#shared/types/utilisateur'
 import type { Disponibilite, ProfilMembre } from '#shared/types/utilisateur'
 
+// Donne les choix de la liste déroulante de la fiche.
 const DISPONIBILITES = [
   { label: 'Inconnue', value: 'inconnu' },
   { label: 'En recherche', value: 'en_recherche' },
@@ -176,17 +182,21 @@ const DISPONIBILITES = [
   { label: 'En mission', value: 'en_mission' }
 ]
 
+// Donne les mêmes choix aux boutons radio de la fenêtre de confirmation.
 const DISPONIBILITES_RADIO = Object.entries(LIBELLES_DISPONIBILITE).map(([value, label]) => ({
   label,
   value
 }))
 
 const toast = useToast()
+// Relit la session après un changement de nom ou de mail.
 const { refresh: rafraichirSession } = useAuth()
+// Charge la fiche du membre connecté.
 const { data: profil, refresh } = await useFetch<ProfilMembre>('/api/profil', {
   default: () => undefined
 })
 
+// Contient la saisie, partagée entre la fiche et la fenêtre de disponibilité.
 const form = reactive({
   nom: '',
   prenom: '',
@@ -199,6 +209,7 @@ const form = reactive({
   notes: ''
 })
 
+// La fiche est recopiée dans le formulaire au chargement, puis après chaque enregistrement.
 watch(profil, (valeur) => {
   if (!valeur) return
   form.nom = valeur.nom
@@ -212,10 +223,12 @@ watch(profil, (valeur) => {
   form.notes = valeur.notes ?? ''
 }, { immediate: true })
 
-// Ouverte tant que la disponibilité n'a jamais été déclarée ou date de plus de 30 jours
+// La fenêtre s'ouvre si la disponibilité n'a jamais été déclarée, ou si elle date de plus de 30 jours.
 const fenetreDisponibilite = ref(profil.value?.disponibiliteAConfirmer === true)
+// Montre l'attente sur les boutons pendant l'envoi.
 const enregistrement = ref(false)
 
+// Vérifie les champs obligatoires, dont la date si le membre est en mission ou à l'écoute.
 function valider(): FormError[] {
   const erreurs: FormError[] = []
   if (!form.nom.trim()) erreurs.push({ name: 'nom', message: 'Le nom est obligatoire' })
@@ -230,6 +243,7 @@ function valider(): FormError[] {
   return erreurs
 }
 
+// Enregistre toute la fiche ; un champ facultatif vidé est effacé en base de donnée.
 async function enregistrerProfil() {
   enregistrement.value = true
   try {
@@ -247,7 +261,7 @@ async function enregistrerProfil() {
         notes: form.notes || null
       }
     })
-    // La session porte le nom et le mail affichés dans l'en-tête
+    // La session porte le nom affiché dans le menu : elle est donc rechargée aussi.
     await Promise.all([refresh(), rafraichirSession()])
     toast.add({ title: 'Profil enregistré', color: 'success' })
   } catch (error) {
@@ -258,6 +272,7 @@ async function enregistrerProfil() {
   }
 }
 
+// Enregistre seulement la disponibilité, depuis la fenêtre de confirmation, puis ferme celle-ci.
 async function confirmerDisponibilite() {
   if (DISPONIBILITES_DATEES.includes(form.disponibilite) && !form.dateDisponibilite) {
     toast.add({ title: 'Date obligatoire', color: 'error' })

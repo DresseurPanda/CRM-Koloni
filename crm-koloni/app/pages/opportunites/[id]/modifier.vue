@@ -1,7 +1,7 @@
 <!--
-  Modification d'une opportunité : le formulaire de création, prérempli avec la fiche.
-  L'enregistrement remplace tous les champs du formulaire (PATCH /api/opportunites/[id]) ;
-  le statut, les contacts, les notes et les positionnements se gèrent depuis la fiche.
+  Modification d'une opportunité : la page reprend le formulaire de création, prérempli avec la fiche (EF-04, EF-10).
+  Le statut, les contacts, les notes et les positionnements se gèrent depuis la fiche.
+  Accès : apporteur, moteur, preneur ou administrateur ; les autres membres sont renvoyés à la fiche.
 -->
 <template>
   <UContainer class="py-8 max-w-4xl">
@@ -34,17 +34,20 @@
 
 <script setup lang="ts">
 const route = useRoute()
+// Lit l'identifiant de l'opportunité dans l'adresse.
 const id = String(route.params.id)
 
-// Fiche à modifier : la route de détail fournit aussi les codes bruts (ids et codes des listes de choix)
+// La route de détail donne aussi les codes bruts, attendus par les listes de choix du formulaire.
 const { data: fiche } = await useFetch<OpportuniteDetail>(`/api/opportunites/${id}`)
 if (!fiche.value) {
   throw createError({ statusCode: 404, statusMessage: 'Opportunité introuvable', fatal: true })
 }
+// À partir d'ici, la fiche existe : « d » évite de le revérifier à chaque champ.
 const d = fiche.value
-// Sans le droit de modifier, retour à la fiche (le serveur refuse de toute façon)
+// Ce renvoi évite une saisie inutile : le serveur refuserait la modification.
 if (!d.actionsAutorisees.modifier) await navigateTo(`/opportunites/${id}`)
 
+// Met la fiche au format du formulaire.
 const valeursInitiales: ChampsOpportunite = {
   titre: d.titre,
   source: d.codes.source as ChampsOpportunite['source'],
@@ -72,7 +75,7 @@ const valeursInitiales: ChampsOpportunite = {
   technologiePrincipale: d.technologies.find(t => t.principale)?.nom
 }
 
-// Apporteur et moteur actuels
+// L'apporteur et le moteur actuels restent proposés même si leur compte est désactivé.
 const membresActuels = [
   { id: d.codes.apporteurId ?? '', nom: d.apporteur },
   ...(d.codes.moteurId && d.moteur ? [{ id: d.codes.moteurId, nom: d.moteur }] : [])

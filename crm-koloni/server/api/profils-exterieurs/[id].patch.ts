@@ -1,6 +1,8 @@
-// Modification de la fiche d'un profil extérieur (ouverte à tout membre connecté)
+// Modifie la fiche d'un profil extérieur (EF-20).
 // Seuls les champs envoyés changent ; envoyer null (ou un texte vide) efface un champ facultatif.
 // La liste des technologies envoyée remplace l'ancienne.
+// Droits  : tout membre connecté.
+// Erreurs : 400 donnée invalide, 401 non connecté, 404 profil introuvable.
 interface LigneProfil {
   prenom: string
   nom: string
@@ -17,7 +19,7 @@ const champsModifiables = champsProfilExterieur.partial().refine(donnees => Obje
   message: 'Rien à modifier'
 })
 
-// undefined : champ non envoyé, on garde la valeur actuelle ; null : champ vidé
+// Un champ non envoyé (undefined) garde sa valeur actuelle, alors qu'un champ à null est vidé.
 const nouvelleValeur = <T>(envoye: T | null | undefined, actuel: T | null) => envoye === undefined ? actuel : envoye
 
 export default defineEventHandler(async (event) => {
@@ -37,7 +39,7 @@ export default defineEventHandler(async (event) => {
         throw createError({ statusCode: 404, statusMessage: 'Profil extérieur introuvable' })
       }
 
-      // Une modification qui ne change rien n'est pas journalisée (cf. trg_journal_profil_exterieur)
+      // Une modification qui ne change rien n'est pas journalisée (cf. trg_journal_profil_exterieur).
       await tx`
         UPDATE profil_exterieur
         SET prenom = ${modifs.prenom ?? actuel.prenom},

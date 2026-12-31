@@ -1,5 +1,7 @@
-// Liste des comptes membres avec leurs compteurs d'activité, réservée aux administrateurs (EF-02)
-// Filtres facultatifs en paramètres d'URL : actif (true / false), disponibilite, recherche (nom, prénom, mail)
+// Renvoie la liste des comptes membres avec leurs compteurs d'activité (EF-02).
+// L'URL accepte trois filtres facultatifs : actif (true ou false), disponibilite et recherche (nom, prénom ou mail).
+// Droits  : administrateur.
+// Erreurs : 400 filtre invalide, 401 non connecté, 403 droit insuffisant.
 import * as z from 'zod'
 import type { Compte, Disponibilite, Role } from '#shared/types/utilisateur'
 
@@ -34,7 +36,7 @@ export default defineEventHandler(async (event): Promise<Compte[]> => {
 
   const actif = requete.actif === undefined ? null : requete.actif === 'true'
   const disponibilite = requete.disponibilite ?? null
-  // Les caractères \ % _ sont des jokers de ILIKE : on les neutralise pour chercher le texte tel quel
+  // Les caractères \ % _ ont un sens spécial pour ILIKE : on les neutralise pour chercher le texte tel quel.
   const recherche = requete.recherche ? requete.recherche.replace(/[\\%_]/g, '\\$&') : null
 
   const lignes = await sql<LigneCompte[]>`

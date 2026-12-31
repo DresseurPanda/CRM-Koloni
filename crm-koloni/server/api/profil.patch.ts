@@ -1,4 +1,7 @@
-// Modification du profil du membre connecté
+// Modifie le profil du membre connecté (EF-22).
+// Seuls les champs envoyés changent ; envoyer null (ou un texte vide) efface un champ facultatif.
+// Droits  : tout membre connecté, pour lui-même.
+// Erreurs : 400 donnée invalide ou date manquante, 401 non connecté, 404 profil introuvable, 409 mail déjà utilisé.
 import * as z from 'zod'
 import { DISPONIBILITES_DATEES, LIBELLES_DISPONIBILITE } from '#shared/types/utilisateur'
 import type { Disponibilite } from '#shared/types/utilisateur'
@@ -57,6 +60,7 @@ export default defineEventHandler(async (event) => {
     Object.entries(corps).filter(([, valeur]) => valeur !== undefined)
   )
   if (corps.disponibilite !== undefined) champs.date_disponibilite = dateDisponibilite
+  // Redéclarer sa disponibilité, même à l'identique, repousse de 30 jours la prochaine demande de confirmation.
   const dispositionDeclaree = corps.disponibilite !== undefined || corps.date_disponibilite !== undefined
   if (dispositionDeclaree) champs.dispo_confirmee_le = new Date()
 
@@ -68,6 +72,7 @@ export default defineEventHandler(async (event) => {
       RETURNING nom, prenom, mail
     `
 
+    // La session garde une copie du nom et du mail : sans cette mise à jour, l'application afficherait les anciens.
     await setUserSession(event, {
       user: {
         id: session.user.id,

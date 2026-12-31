@@ -1,11 +1,16 @@
-// Role — les deux profils d'utilisateurs du CRM (recueil de besoins §1.3)
-// Les valeurs sont celles stockées dans membre.role.
+/**
+ * Ce fichier regroupe les types des membres et de leur disponibilité.
+ *
+ * Il est partagé par l'application et le serveur.
+ */
+
+// Role : définit les deux rôles du CRM, avec les valeurs stockées dans membre.role.
 export enum Role {
   admin = 'administrateur',
   membre = 'membre'
 }
 
-// Utilisateur — compte connecté au CRM
+// Utilisateur : décrit le compte connecté au CRM.
 export interface Utilisateur {
   id: string
   nom: string
@@ -14,7 +19,7 @@ export interface Utilisateur {
   role: Role
 }
 
-// Libellés des quatre états de disponibilité d'un membre (codes de membre.disponibilite)
+// Les clés sont les codes stockés dans membre.disponibilite.
 export const LIBELLES_DISPONIBILITE = {
   inconnu: 'Inconnue',
   en_recherche: 'En recherche',
@@ -22,13 +27,13 @@ export const LIBELLES_DISPONIBILITE = {
   en_mission: 'En mission'
 } as const
 
-// Disponibilite — situation d'un membre, visible de tout le collectif ; inconnu pour un compte neuf
+// Disponibilite : indique la situation d'un membre, visible de tout le collectif ; un compte neuf est à « inconnu ».
 export type Disponibilite = keyof typeof LIBELLES_DISPONIBILITE
 
-// États qui portent une date (date_disponibilite) : fin de mission, ou date de disponibilité si à l'écoute
+// Seuls ces états ont une date : la fin de la mission en cours, ou le début de disponibilité d'un membre à l'écoute.
 export const DISPONIBILITES_DATEES: Disponibilite[] = ['en_mission', 'a_l_ecoute']
 
-// Compte — ligne de la liste d'administration des membres, avec ses compteurs d'activité
+// Compte : décrit une ligne de la liste des comptes, avec ses compteurs d'activité.
 export interface Compte {
   id: string
   nom: string
@@ -47,7 +52,7 @@ export interface Compte {
   nbMissionsSignees: number
 }
 
-// CompteDetail — fiche complète d'un membre, pour le formulaire de modification
+// CompteDetail : décrit la fiche complète d'un membre, pour le formulaire de modification.
 export interface CompteDetail {
   id: string
   nom: string
@@ -63,7 +68,7 @@ export interface CompteDetail {
   actif: boolean
 }
 
-// ProfilMembre — fiche du membre connecté, modifiable uniquement par lui-même
+// ProfilMembre : décrit la fiche du membre connecté, telle qu'il la voit sur sa page « Mon profil ».
 export interface ProfilMembre {
   id: string
   nom: string
@@ -79,12 +84,12 @@ export interface ProfilMembre {
   disponibiliteAConfirmer: boolean
 }
 
-// CompteursComptes — totaux affichés en tête de la page d'administration
+// CompteursComptes : regroupe les totaux affichés en tête de la page des comptes.
 export interface CompteursComptes {
   actifs: number
   desactives: number
   administrateurs: number
-  // Membres actifs dans chaque état de disponibilité
+  // Les totaux par disponibilité ne comptent que les membres actifs.
   inconnu: number
   enRecherche: number
   aLEcoute: number

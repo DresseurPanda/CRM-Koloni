@@ -1,3 +1,8 @@
+<!--
+  Liste des consultants : elle réunit les membres (internes) et les profils extérieurs (externes) (EF-21).
+  Les filtres s'appliquent au clic sur « Valider » ; la recherche, les onglets et le tri s'appliquent tout de suite.
+  Accès : tout membre connecté.
+-->
 <template>
   <UContainer class="py-6">
     <CarteTitree
@@ -65,7 +70,7 @@
           </div>
         </div>
 
-        <!-- Onglets et tri : appliqués tout de suite, sans passer par « Valider » -->
+        <!-- Les onglets et le tri s'appliquent tout de suite, sans passer par « Valider ». -->
         <div class="flex flex-wrap items-end justify-between gap-3">
           <UTabs
             v-model="onglet"
@@ -86,7 +91,7 @@
           :columns="columns"
           empty="Aucun consultant ne correspond à la recherche."
         >
-          <!-- Seul un profil extérieur a une fiche à ouvrir -->
+          <!-- Un membre n'a pas de fiche à ouvrir : seul le nom d'un profil extérieur est un lien. -->
           <template #consultant-cell="{ row }">
             <div class="flex flex-wrap items-center gap-2">
               <ULink
@@ -162,25 +167,26 @@ interface Filtres {
   ville?: string
 }
 
-// Badge de chaque origine : membre du collectif ou profil extérieur
-// Bleu et orange restent distincts pour les daltoniens, et ne se confondent pas avec le vert de « Actif »
+// Le bleu et l'orange restent distincts pour les daltoniens, et ne se confondent pas avec le vert de « Actif ».
 const ORIGINES = {
   membre: { libelle: 'Interne', couleur: 'info', icone: 'i-lucide-house' },
   exterieur: { libelle: 'Externe', couleur: 'warning', icone: 'i-lucide-globe' }
 } as const
 
+// Donne les choix de la liste déroulante du tri.
 const TRIS = [
   { label: 'Nom', value: 'nom' },
   { label: 'Ville', value: 'ville' },
   { label: 'Dernière sollicitation', value: 'sollicitation' }
 ]
 
-// Au-delà, les technologies sont résumées par « +N »
+// Au-delà de ce nombre, les technologies sont résumées par « +N ».
 const TECHNOLOGIES_VISIBLES = 3
 
+// Charge les membres et les profils extérieurs, réunis dans une seule liste.
 const { data: consultants, error } = await useFetch<ConsultantListe[]>('/api/consultants', { default: () => [] })
 
-// whitespace-normal : les textes longs passent à la ligne au lieu d'élargir le tableau
+// Avec whitespace-normal, les textes longs passent à la ligne au lieu d'élargir le tableau.
 const columns: TableColumn<ConsultantListe>[] = [
   { id: 'consultant', header: 'Consultant', meta: { class: { td: 'whitespace-normal' } } },
   { id: 'technologies', header: 'Technologies', meta: { class: { td: 'whitespace-normal' } } },
@@ -194,12 +200,17 @@ const columns: TableColumn<ConsultantListe>[] = [
   { id: 'actif', header: 'État' }
 ]
 
+// Retient le texte de la recherche, appliqué à chaque frappe.
 const recherche = ref('')
+// Contient les filtres choisis ; ils ne passent dans filtresAppliques qu'au clic sur « Valider ».
 const filtres = reactive<Filtres>({})
 const filtresAppliques = ref<Filtres>({})
+// Retient l'onglet ouvert : tous, internes ou externes.
 const onglet = ref<string | number>('tous')
+// Retient le tri choisi, par nom au départ.
 const tri = ref('nom')
 
+// Traduit le code de disponibilité d'un membre ; celle d'un profil extérieur est déjà un texte libre.
 function disponibiliteAffichee(consultant: ConsultantListe) {
   if (!consultant.disponibilite) return ''
   if (consultant.origine === 'membre') {
@@ -210,10 +221,12 @@ function disponibiliteAffichee(consultant: ConsultantListe) {
   return consultant.disponibilite
 }
 
+// Liste les valeurs présentes chez les consultants, triées et sans doublon, pour un filtre.
 function valeursUniques(get: (consultant: ConsultantListe) => (string | undefined)[]) {
   return [...new Set(consultants.value.flatMap(get).filter(Boolean) as string[])].sort()
 }
 
+// La recherche s'applique à chaque frappe, les filtres seulement après un clic sur « Valider ».
 const consultantsFiltres = computed(() => {
   const terme = recherche.value.trim().toLowerCase()
   const { technologie, disponibilite, ville } = filtresAppliques.value
@@ -234,7 +247,7 @@ const consultantsFiltres = computed(() => {
   })
 })
 
-// Le nombre affiché dans chaque onglet tient compte de la recherche et des filtres
+// Le nombre affiché dans chaque onglet tient compte de la recherche et des filtres.
 const onglets = computed<TabsItem[]>(() => {
   const nombre = (origine: ConsultantListe['origine']) => consultantsFiltres.value.filter(c => c.origine === origine).length
   return [
@@ -244,25 +257,27 @@ const onglets = computed<TabsItem[]>(() => {
   ]
 })
 
+// Garde les consultants de l'onglet ouvert, dans l'ordre choisi ; les sollicitations récentes passent en premier.
 const consultantsAffiches = computed(() => {
   const liste = consultantsFiltres.value.filter(c => onglet.value === 'tous' || c.origine === onglet.value)
-  // La liste arrive déjà triée par nom ; à égalité, cet ordre est gardé
+  // La liste arrive déjà triée par nom ; à égalité, cet ordre est gardé.
   if (tri.value === 'ville') return liste.sort((a, b) => comparer(a.ville, b.ville))
-  // De la plus récente à la plus ancienne
   if (tri.value === 'sollicitation') return liste.sort((a, b) => comparer(a.dateSollicitation, b.dateSollicitation, -1))
   return liste
 })
 
-// Les valeurs absentes vont toujours à la fin, quel que soit le sens
+// Les valeurs absentes vont toujours à la fin, quel que soit le sens du tri.
 function comparer(a: string | undefined, b: string | undefined, sens: 1 | -1 = 1) {
   if (!a || !b) return Number(!a) - Number(!b)
   return a.localeCompare(b, 'fr') * sens
 }
 
+// Applique les filtres choisis.
 function valider() {
   filtresAppliques.value = { ...filtres }
 }
 
+// Remet la recherche, les filtres, l'onglet et le tri à leur valeur de départ.
 function reinitialiser() {
   recherche.value = ''
   Object.assign(filtres, { technologie: undefined, disponibilite: undefined, ville: undefined })

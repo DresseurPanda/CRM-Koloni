@@ -1,3 +1,7 @@
+<!--
+  Création d'une opportunité, qui démarre toujours au statut Signal (EF-04).
+  Accès : tout membre connecté.
+-->
 <template>
   <UContainer class="py-8 max-w-4xl">
     <div class="mb-4">

@@ -1,4 +1,8 @@
-// Retrait d'un contact d'une opportunité, journalisé par le trigger trg_journal_opportunite_contact
+// Retire un contact d'une opportunité, sans supprimer sa fiche (EF-19).
+// Le trigger trg_journal_opportunite_contact journalise ce retrait.
+// Droits  : apporteur, moteur, preneur ou administrateur.
+// Erreurs : 400 identifiant invalide, 401 non connecté, 403 droit insuffisant,
+//           404 opportunité introuvable ou contact non rattaché.
 import * as z from 'zod'
 
 const params = z.object({

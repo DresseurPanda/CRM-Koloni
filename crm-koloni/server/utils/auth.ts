@@ -1,8 +1,5 @@
 /**
- * Contrôle d'accès des routes API
- *
- * exigerSession : 401 si personne n'est connecté, ou si son compte est désactivé.
- * exigerAdmin : 403 si l'utilisateur connecté n'est pas administrateur.
+ * Ce fichier contrôle l'accès aux routes API.
  *
  * Le rôle et l'état du compte sont relus en base à chaque appel : un membre désactivé
  * ou rétrogradé perd ses droits tout de suite, sans attendre la fin de sa session.
@@ -11,6 +8,7 @@
 import type { H3Event } from 'h3'
 import { Role } from '#shared/types/utilisateur'
 
+/** Renvoie la session du membre connecté, ou refuse avec 401 s'il n'y en a pas ou si le compte est désactivé. */
 export const exigerSession = async (event: H3Event) => {
   const session = await getUserSession(event)
   if (!session.user) {
@@ -29,6 +27,7 @@ export const exigerSession = async (event: H3Event) => {
   return { ...session, user: session.user, role: membre.role }
 }
 
+/** Renvoie la session d'un administrateur, ou refuse avec 401 sans connexion et 403 pour un simple membre. */
 export const exigerAdmin = async (event: H3Event) => {
   const session = await exigerSession(event)
   if (session.role !== Role.admin) {

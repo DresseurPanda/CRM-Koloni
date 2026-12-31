@@ -1,5 +1,8 @@
-// Modification d'un contact côté client (ouverte à tout membre connecté)
+// Modifie un contact côté client (EF-19).
 // Seuls les champs envoyés changent ; envoyer null (ou un texte vide) efface un champ facultatif.
+// Droits  : tout membre connecté.
+// Erreurs : 400 donnée invalide ou entreprise introuvable, 401 non connecté, 404 contact introuvable,
+//           409 lien LinkedIn déjà utilisé.
 interface LigneContact {
   prenom: string
   nom: string

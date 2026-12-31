@@ -1,5 +1,8 @@
-// Modification d'une technologie : son nom ou sa famille (ouverte à tout membre connecté)
+// Modifie le nom ou la famille d'une technologie (EF-19).
 // Seuls les champs envoyés changent ; familleId à null retire la technologie de sa famille.
+// Droits  : tout membre connecté.
+// Erreurs : 400 donnée invalide ou famille introuvable, 401 non connecté, 404 technologie introuvable,
+//           409 nom déjà utilisé.
 import * as z from 'zod'
 
 const params = z.object({
@@ -19,7 +22,7 @@ export default defineEventHandler(async (event) => {
   const corps = await lireCorps(event, schema)
   const sql = useDb(event)
 
-  // Seuls les champs envoyés sont mis à jour (famille_id : nom de la colonne en base)
+  // Les clés sont les noms des colonnes en base, d'où famille_id.
   const champs: Record<string, unknown> = {}
   if (corps.nom !== undefined) champs.nom = corps.nom
   if (corps.familleId !== undefined) champs.famille_id = corps.familleId

@@ -1,3 +1,7 @@
+<!--
+  Création d'un compte : l'administrateur choisit le mot de passe temporaire du nouveau membre (EF-02).
+  Accès : administrateur.
+-->
 <template>
   <UContainer class="py-8 max-w-2xl">
     <div class="mb-4">
@@ -109,10 +113,14 @@ import { Role } from '#shared/types/utilisateur'
 
 const router = useRouter()
 const toast = useToast()
+// Donne les choix de la liste déroulante du rôle.
 const roles = [{ label: 'Membre', value: Role.membre }, { label: 'Administrateur', value: Role.admin }]
+// Le nouveau compte est un simple membre, sauf si l'administrateur choisit un autre rôle.
 const form = reactive({ prenom: '', nom: '', mail: '', password: '', role: Role.membre })
+// Montre l'attente sur le bouton pendant l'envoi.
 const creation = ref(false)
 
+// Crée le compte, puis revient à la gestion des comptes.
 async function creer() {
   creation.value = true
   try {

@@ -1,7 +1,10 @@
 <!--
-  Formulaire d'une opportunité, commun à la création (nouveau.vue, POST /api/opportunites)
-  et à la modification ([id]/modifier.vue, PATCH /api/opportunites/[id]) : sans opportuniteId
-  il crée une opportunité, avec il remplace tous les champs de celle-ci.
+  FormulaireOpportunite : crée une opportunité, ou remplace tous les champs d'une opportunité existante (EF-04, EF-10).
+  Une entreprise ou une technologie inconnue est créée à l'enregistrement, puis une fenêtre propose de la compléter.
+  Props :
+    opportuniteId    : opportunité à modifier ; sans lui, le formulaire crée une opportunité (facultatif).
+    valeursInitiales : valeurs de la fiche à modifier (facultatif).
+    membresActuels   : apporteur et moteur actuels, proposés même s'ils ne sont plus actifs (facultatif).
 -->
 <template>
   <UAlert
@@ -19,7 +22,7 @@
     class="space-y-5"
     @submit="enregistrer"
   >
-    <!-- Ce qu'est l'opportunité : d'où elle vient, quand et pour qui -->
+    <!-- Cette carte décrit l'opportunité : d'où elle vient, quand et pour qui. -->
     <CarteTitree
       icon="i-lucide-briefcase"
       title="Source et besoin"
@@ -101,7 +104,7 @@
           />
         </UFormField>
 
-        <!-- Une entreprise saisie qui n'existe pas encore est créée à l'enregistrement : l'aide le signale -->
+        <!-- Une entreprise inconnue de la base est créée à l'enregistrement : l'aide du champ le signale. -->
         <UFormField
           label="Client final"
           name="clientFinal"
@@ -118,7 +121,7 @@
           />
         </UFormField>
 
-        <!-- Client final inconnu : on décrit au moins son secteur et sa taille (la base refuse les deux à la fois) -->
+        <!-- La base refuse un client final accompagné d'un secteur ou d'une taille : ces champs le remplacent. -->
         <template v-if="!form.clientFinal">
           <UFormField
             label="Secteur du client"
@@ -140,7 +143,7 @@
               class="w-full"
             />
           </UFormField>
-          <!-- Une seule aide pour les deux champs, sur toute la largeur, au style des aides de UFormField -->
+          <!-- Cette aide vaut pour les deux champs : elle reprend le style des aides de UFormField. -->
           <p class="md:col-span-2 -mt-2 text-sm text-muted">
             {{ AIDE_CLIENT_INCONNU }}
           </p>
@@ -180,7 +183,7 @@
       </section>
     </CarteTitree>
 
-    <!-- Ce que demande la mission : technologies, rémunération, durée, lieu et urgence -->
+    <!-- Cette carte décrit la mission : technologies, rémunération, durée, lieu et urgence. -->
     <CarteTitree
       icon="i-lucide-list-checks"
       title="Conditions de la mission"
@@ -203,7 +206,7 @@
           />
         </UFormField>
 
-        <!-- Grisée tant qu'aucune technologie n'est choisie : l'aide dit pourquoi -->
+        <!-- La liste reste grisée tant qu'aucune technologie n'est choisie : l'aide du champ l'explique. -->
         <UFormField
           label="Technologie principale"
           name="technologiePrincipale"
@@ -306,6 +309,7 @@
       </section>
     </CarteTitree>
 
+    <!-- Cette carte dit comment candidater et jusqu'où partager l'opportunité. -->
     <CarteTitree
       icon="i-lucide-send"
       title="Candidature et diffusion"
@@ -346,7 +350,7 @@
           />
         </UFormField>
 
-        <!-- Une opportunité en interne strict ne s'ouvre jamais à l'extérieur (EF-10) : pas de lien d'annonce -->
+        <!-- Une opportunité en interne strict ne s'ouvre jamais à l'extérieur : elle n'a pas de lien d'annonce. -->
         <UFormField
           v-if="form.niveauDiffusion !== 'interne_strict'"
           label="Lien de l'annonce extérieure"
@@ -381,8 +385,7 @@
     </footer>
   </UForm>
 
-  <!-- Après l'enregistrement : les entreprises et technologies créées à la volée, à compléter sur leur page
-       (nouvel onglet, pour ne pas quitter le fil) ; fermer la fenêtre mène à la fiche de l'opportunité -->
+  <!-- Les liens s'ouvrent dans un nouvel onglet, pour pouvoir compléter tous les éléments créés. -->
   <UModal
     v-model:open="completionOuverte"
     title="Informations à compléter"
@@ -429,22 +432,21 @@ interface OptionsOpportunite {
 }
 
 const props = defineProps<{
-  // Absent : création ; présent : modification de cette opportunité
   opportuniteId?: string
-  // Valeurs de départ (la fiche à modifier) ; sans elles, celles d'une nouvelle opportunité
   valeursInitiales?: ChampsOpportunite
-  // Apporteur et moteur actuels : proposés même s'ils ne sont plus actifs (absents des options)
   membresActuels?: { id: string, nom: string }[]
 }>()
 
 const router = useRouter()
 const toast = useToast()
+// Le membre connecté est l'apporteur proposé pour une nouvelle opportunité.
 const { user } = useAuth()
+// Charge les membres, les entreprises et les technologies proposés dans les listes déroulantes.
 const { data: options, pending: chargementOptions, error: erreurOptions } = await useFetch<OptionsOpportunite>('/api/opportunites/options', {
   default: () => ({ membres: [], entreprises: [], technologies: [] })
 })
 
-// Nouvelle opportunité : le membre connecté en apporteur, réseau perso, signalée aujourd'hui
+// Une nouvelle opportunité part du membre connecté comme apporteur, en réseau perso et signalée aujourd'hui.
 const form = reactive<ChampsOpportunite>(props.valeursInitiales
   ? { ...props.valeursInitiales, technologies: [...props.valeursInitiales.technologies] }
   : {
@@ -460,6 +462,7 @@ const form = reactive<ChampsOpportunite>(props.valeursInitiales
       technologies: []
     })
 
+// Propose les membres actifs, plus l'apporteur et le moteur actuels s'ils ne le sont plus.
 const membres = computed(() => {
   const actifs = (options.value?.membres ?? []).map(m => ({
     ...m,
@@ -470,22 +473,23 @@ const membres = computed(() => {
     .map(m => ({ id: m.id, label: `${m.nom} (inactif)` }))
   return [...actifs, ...inactifs]
 })
-// Valeurs saisies dans le formulaire qui n'existaient pas encore (créées à l'enregistrement)
+// Ces valeurs n'existent pas encore en base ; les entreprises et technologies seront créées à l'enregistrement.
 const saisies = reactive({ entreprises: [] as string[], typesMission: [] as string[], technologies: [] as string[] })
 
+// Ces deux listes réunissent les valeurs de la base et celles saisies dans le formulaire.
 const entreprises = computed(() => [...(options.value?.entreprises ?? []), ...saisies.entreprises])
 const technologiesDisponibles = computed(() => [...(options.value?.technologies ?? []), ...saisies.technologies])
 
-// Client final choisi qui n'est pas encore une entreprise cliente de la base
+// Indique si le client final choisi n'est pas encore une entreprise de la base.
 const clientFinalNouveau = computed(() => Boolean(form.clientFinal && saisies.entreprises.includes(form.clientFinal)))
 
-// Grille à deux colonnes des trois cartes du formulaire
+// Donne la grille à deux colonnes des trois cartes du formulaire.
 const CLASSE_GRILLE = 'grid grid-cols-1 md:grid-cols-2 gap-4'
 
-// Aide affichée sous le secteur et la taille (une fois pour les deux), qui ne servent que sans client final
+// Cette aide s'affiche sous le secteur et la taille, qui ne servent que sans client final.
 const AIDE_CLIENT_INCONNU = 'À renseigner si le client final n\'est pas connu.'
 
-// Options des listes déroulantes, déduites des codes partagés avec le serveur (shared/utils/opportunites.ts)
+// Les options viennent des codes partagés avec le serveur (shared/utils/opportunites.ts).
 const sources = optionsDe(LIBELLES_SOURCE)
 const niveaux = optionsDe(LIBELLES_NIVEAU)
 const modes = optionsDe(LIBELLES_MODE)
@@ -493,35 +497,35 @@ const temperatures = optionsDe(LIBELLES_TEMPERATURE)
 const timings = optionsDe(LIBELLES_TIMING)
 const modesCandidature = optionsDe(LIBELLES_MODE_CANDIDATURE)
 
-// Explication de chaque niveau de diffusion, affichée sous son libellé
+// Explique chaque niveau de diffusion, sous son libellé.
 const DESCRIPTIONS_DIFFUSION: Record<keyof typeof LIBELLES_NIVEAU_DIFFUSION, string> = {
   libre: 'Le relais public de l\'opportunité est autorisé.',
   reseau_perso: 'Partage de personne à personne, choix recommandé.',
   interne_strict: 'Réservé aux membres du collectif.'
 }
+// Ajoute ces explications aux options du niveau de diffusion.
 const niveauxDiffusion = optionsDe(LIBELLES_NIVEAU_DIFFUSION).map(option => ({
   ...option,
   description: DESCRIPTIONS_DIFFUSION[option.value]
 }))
 
-// Listes ouvertes (non contraintes en base) : de simples propositions
+// La base n'impose aucune valeur à ces deux champs : ces listes ne sont que des propositions.
 const typesMission = computed(() => ['Run', 'Build', 'Expertise', ...saisies.typesMission])
 const charges = ['Temps plein', '3-4 jours par semaine', '1-2 jours par semaine']
 
-// Texte tapé dans la recherche de chaque liste ouverte à la saisie
+// Retient le texte tapé dans la recherche de chaque liste ouverte à la saisie.
 const recherches = reactive({ typeMission: '', clientFinal: '', technologies: '' })
 
-// « Créer … » n'est proposé que pour une valeur absente de la liste, sans tenir compte de la casse
-// (la base refuse les doublons de nom à la casse près) ; 'always' le propose même si la recherche
-// trouve des valeurs proches (« SQL » alors que « SQL Server » existe)
+// « Créer … » n'est proposé que pour une valeur absente de la liste, sans tenir compte de la casse,
+// car la base refuse deux noms qui ne diffèrent que par la casse. La valeur 'always' le propose
+// même si la recherche trouve des valeurs proches (« SQL » alors que « SQL Server » existe).
 function creationProposee(recherche: string, existantes: string[]) {
   const valeur = recherche.trim().toLowerCase()
   return Boolean(valeur) && !existantes.some(v => v.toLowerCase() === valeur) ? 'always' : false
 }
 
-// « Créer … » dans un UInputMenu émet seulement l'événement create, sans sélectionner la valeur :
-// on l'ajoute à sa liste puis on la sélectionne. Une valeur déjà présente, à la casse près, est
-// reprise telle quelle (la base refuse les doublons de nom sans tenir compte de la casse).
+// « Créer … » émet seulement l'événement create : c'est à nous d'ajouter la valeur à sa liste et de la sélectionner.
+// Une valeur déjà présente à la casse près est reprise telle quelle.
 function ajouterSaisie(ajoutees: string[], existantes: string[], saisie: string): string | undefined {
   const valeur = saisie.trim()
   if (!valeur) return undefined
@@ -531,40 +535,47 @@ function ajouterSaisie(ajoutees: string[], existantes: string[], saisie: string)
   return valeur
 }
 
+// Ajoute l'entreprise saisie à la liste et la choisit comme client final.
 function creerClientFinal(nom: string) {
   form.clientFinal = ajouterSaisie(saisies.entreprises, entreprises.value, nom)
 }
 
+// Ajoute le type de mission saisi à la liste et le choisit.
 function creerTypeMission(type: string) {
   form.typeMission = ajouterSaisie(saisies.typesMission, typesMission.value, type)
 }
 
+// Ajoute la technologie saisie à la liste et à la sélection.
 function creerTechnologie(nom: string) {
   const technologie = ajouterSaisie(saisies.technologies, technologiesDisponibles.value, nom)
   if (technologie && !form.technologies.includes(technologie)) form.technologies.push(technologie)
-  // La sélection multiple reste ouverte : on vide la recherche pour taper la technologie suivante
+  // La sélection multiple reste ouverte : on vide la recherche pour taper la technologie suivante.
   recherches.technologies = ''
 }
 
+// Montre l'attente sur le bouton pendant l'envoi.
 const enregistrement = ref(false)
 
-// Opportunité enregistrée, et liens vers les objets créés à compléter (fenêtre ouverte s'il y en a)
+// Retient l'opportunité enregistrée, pour ouvrir sa fiche ensuite.
 const idOpportunite = ref<string>()
+// Liste les liens vers les éléments créés avec l'opportunité et encore à compléter.
 const liensACompleter = ref<{ libelle: string, to: string }[]>([])
 
+// Ouvre la fenêtre des éléments créés tant qu'il reste des liens à proposer.
 const completionOuverte = computed({
   get: () => liensACompleter.value.length > 0,
-  // Fermer la fenêtre (Échap, clic à côté) mène aussi à la fiche de l'opportunité
+  // L'opportunité est déjà enregistrée : fermer la fenêtre (Échap, clic à côté) mène aussi à sa fiche.
   set: (ouverte) => {
     if (!ouverte) allerALOpportunite()
   }
 })
 
+// Ouvre la fiche de l'opportunité enregistrée.
 function allerALOpportunite() {
   return router.push(`/opportunites/${idOpportunite.value}`)
 }
 
-// Un lien par entreprise et par technologie créées, vers la page qui permet de les compléter
+// Prépare un lien par entreprise et par technologie créées, vers la page qui permet de les compléter.
 function liensVers(objetsCrees: { entreprises: ObjetCree[], technologies: ObjetCree[] }) {
   return [
     ...objetsCrees.entreprises.map(e => ({
@@ -578,23 +589,26 @@ function liensVers(objetsCrees: { entreprises: ObjetCree[], technologies: ObjetC
   ]
 }
 
+// La technologie principale est vidée quand on la retire de la sélection.
 watch(() => form.technologies, (selection) => {
   if (form.technologiePrincipale && !selection.includes(form.technologiePrincipale)) {
     form.technologiePrincipale = undefined
   }
 }, { deep: true })
 
+// Le client final est vidé s'il disparaît de la liste des entreprises.
 watch(entreprises, (liste) => {
   if (form.clientFinal && !liste.includes(form.clientFinal)) {
     form.clientFinal = undefined
   }
 })
 
-// Le champ du lien disparaît en interne strict : on vide aussi sa valeur, pour ne pas l'envoyer
+// Le champ du lien disparaît en interne strict : on vide aussi sa valeur, pour ne pas l'envoyer.
 watch(() => form.niveauDiffusion, (niveau) => {
   if (niveau === 'interne_strict') form.lienAnnonceExterieure = ''
 })
 
+// Crée ou modifie l'opportunité, puis propose de compléter les éléments créés ou ouvre la fiche.
 async function enregistrer() {
   if (!form.titre.trim()) {
     toast.add({ title: 'Le titre est obligatoire.', color: 'error' })
@@ -625,7 +639,7 @@ async function enregistrer() {
     )
     toast.add({ title: modification ? 'Opportunité modifiée' : 'Opportunité créée avec succès', color: 'success' })
     idOpportunite.value = resultat.id
-    // Rien de nouveau à compléter : on va directement à la fiche ; sinon la fenêtre s'ouvre
+    // La fenêtre s'ouvre dès que cette liste n'est plus vide ; sinon, il n'y a rien à compléter.
     const liens = liensVers(resultat.objetsCrees)
     if (liens.length) liensACompleter.value = liens
     else await allerALOpportunite()

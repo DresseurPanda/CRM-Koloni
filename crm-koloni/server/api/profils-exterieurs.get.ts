@@ -1,5 +1,7 @@
-// Liste des profils extérieurs, du plus récemment sollicité au plus ancien
-// La date est celle de la dernière sollicitation du profil ; un profil jamais sollicité arrive en fin de liste, sans date.
+// Renvoie la liste des profils extérieurs, du plus récemment sollicité au plus ancien (EF-20).
+// Un profil jamais sollicité arrive en fin de liste, sans date.
+// Droits  : tout membre connecté.
+// Erreurs : 401 non connecté.
 interface LigneProfil {
   id: string
   nom: string

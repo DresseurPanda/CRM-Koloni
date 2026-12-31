@@ -1,6 +1,8 @@
 <!--
-  Fiche d'une opportunité : résumé, conditions, technologies, contacts,
-  positionnements, profils extérieurs sollicités, notes et fil (historique des statuts et journal d'actions réunis)
+  Fiche d'une opportunité : elle réunit tout ce qui la concerne et les actions possibles (EF-03, EF-05 à EF-08).
+  On y gère aussi les positionnements (EF-15, EF-16), les notes (EF-17), les contacts (EF-19)
+  et les profils extérieurs (EF-20). Le fil réunit l'historique des statuts et le journal d'actions (EF-18).
+  Accès : tout membre connecté ; les boutons affichés dépendent des droits renvoyés par le serveur.
 -->
 <template>
   <UContainer class="py-8 max-w-4xl">
@@ -67,14 +69,14 @@
         @confirmer="qualifier"
       />
 
-      <!-- Statut enregistré : la fiche est rechargée (badge, champs de relance ou de perte, fil) -->
+      <!-- Après l'enregistrement, la fiche est rechargée : statut, champs de clôture ou de relance, et fil. -->
       <FenetreChangementStatut
         v-model:open="changementStatutOuvert"
         :opportunite="opportunite"
         @modifie="refresh"
       />
 
-      <!-- Contact rattaché ou retiré : la fiche est rechargée (carte des contacts, fil) -->
+      <!-- Après un rattachement, la fiche est rechargée : carte des contacts et fil. -->
       <FenetreAjoutContact
         v-model:open="ajoutContactOuvert"
         :opportunite="opportunite"
@@ -90,13 +92,13 @@
       />
 
       <div class="space-y-5">
-        <!-- Preneur extérieur passé à « Retenu » : la fiche est rechargée et le rappel disparaît -->
+        <!-- Une fois le preneur extérieur passé à « Retenu », la fiche est rechargée et ce rappel disparaît. -->
         <RappelIssuePreneur
           :opportunite="opportunite"
           @modifie="refresh"
         />
 
-        <!-- Résumé et conditions : une liste de champs chacune (voir resume et conditions) -->
+        <!-- Le résumé et les conditions de la mission ont chacun leur carte (voir blocs). -->
         <CarteTitree
           v-for="bloc in blocs"
           :key="bloc.titre"
@@ -131,7 +133,7 @@
           icon="i-lucide-code"
           title="Technologies"
         >
-          <!-- La technologie principale arrive en premier (tri de la route), en badge plein -->
+          <!-- La route trie déjà les technologies, la principale en premier. -->
           <div
             v-if="opportunite.technologies.length"
             class="flex flex-wrap gap-2"
@@ -172,7 +174,7 @@
             v-if="opportunite.contacts.length"
             class="divide-y divide-default"
           >
-            <!-- Un contact par ligne : nom et lien vers sa fiche, poste et entreprise, moyens de contact, bouton de retrait -->
+            <!-- Chaque contact a sa ligne : lien vers sa fiche, poste, entreprise, moyens de contact et retrait. -->
             <li
               v-for="contact in opportunite.contacts"
               :key="contact.id"
@@ -216,7 +218,7 @@
           title="Positionnements"
         >
           <div class="space-y-4">
-            <!-- Boutons d'action : Se positionner (si l'opportunité l'accepte) / Se désister (positionné ou présenté) ; rien si retenu ou écarté -->
+            <!-- Un seul bouton s'affiche au plus : se positionner, si l'opportunité l'accepte, ou se désister. -->
             <div
               v-if="peutSePositionner || peutSeDesister"
               class="flex gap-2"
@@ -247,7 +249,7 @@
               :categories-masquees="['Écarté', 'Retiré']"
             />
 
-            <!-- Choix des profils présentés au client (apporteur ou moteur uniquement - EF-16) -->
+            <!-- L'administrateur n'a pas ce choix : il revient à l'apporteur et au moteur, qui parlent au client. -->
             <div
               v-if="estApporteurOuMoteur && positionnementsActifs.length"
               class="border-t border-default pt-4 space-y-2"
@@ -291,7 +293,7 @@
           </div>
         </CarteTitree>
 
-        <!-- Profil sollicité ou issue changée : la fiche est rechargée (carte et fil) -->
+        <!-- Après une sollicitation ou un changement d'issue, la fiche est rechargée : carte et fil. -->
         <SollicitationsOpportunite
           :opportunite="opportunite"
           @modifie="refresh"
@@ -305,7 +307,7 @@
             v-if="opportunite.notes.length"
             class="space-y-4"
           >
-            <!-- Une note par ligne, de la plus récente à la plus ancienne : auteur, date, contenu -->
+            <!-- Chaque note donne son auteur, sa date et son contenu, de la plus récente à la plus ancienne. -->
             <li
               v-for="note in opportunite.notes"
               :key="note.id"
@@ -391,17 +393,20 @@ import type { TimelineItem } from '@nuxt/ui'
 
 const route = useRoute()
 
+// Charge la fiche complète, relue après chaque action.
 const { data: opportunite, refresh } = await useFetch<OpportuniteDetail | null>(
   () => `/api/opportunites/${route.params.id}`,
   { default: () => null }
 )
 
 const toast = useToast()
+// Ouvre la fenêtre qui confirme la qualification, puis montre l'attente pendant l'envoi.
 const confirmationQualificationOuverte = ref(false)
 const qualificationEnCours = ref(false)
+// Ouvre la fenêtre de changement de statut.
 const changementStatutOuvert = ref(false)
 
-// Qualification confirmée : la fiche est rechargée pour afficher le nouveau statut, le qualificateur et le fil
+// Qualifie l'opportunité, puis recharge la fiche : statut, qualificateur et fil.
 async function qualifier() {
   qualificationEnCours.value = true
   try {
@@ -416,10 +421,12 @@ async function qualifier() {
   }
 }
 
+// Contient la note en cours de saisie.
 const formNote = reactive({ contenu: '' })
+// Montre l'attente sur le bouton pendant la publication.
 const envoiNote = ref(false)
 
-// Note publiée : la fiche est rechargée pour l'afficher en tête de la carte des notes
+// Publie la note, puis recharge la fiche pour l'afficher en tête de sa carte.
 async function ajouterNote() {
   const contenu = formNote.contenu.trim()
   if (!contenu || envoiNote.value) return
@@ -443,17 +450,19 @@ async function ajouterNote() {
 
 type ContactOpportunite = OpportuniteDetail['contacts'][number]
 
+// Ouvrent les fenêtres d'ajout et de retrait d'un contact.
 const ajoutContactOuvert = ref(false)
 const retraitContactOuvert = ref(false)
+// Retient le contact dont le retrait attend une confirmation.
 const contactARetirer = ref<ContactOpportunite>()
 
-// Clic sur la corbeille d'un contact : retenu pour la question de la fenêtre de confirmation
+// Retient le contact dont on a cliqué la corbeille, puis ouvre la fenêtre de confirmation.
 function demanderRetraitContact(contact: ContactOpportunite) {
   contactARetirer.value = contact
   retraitContactOuvert.value = true
 }
 
-// Retrait confirmé : la fiche est rechargée (carte des contacts et fil)
+// Détache le contact une fois le retrait confirmé, puis recharge la fiche : carte des contacts et fil.
 async function retirerContact() {
   const contact = contactARetirer.value
   if (!contact) return
@@ -467,13 +476,13 @@ async function retirerContact() {
   }
 }
 
-// Style des messages affichés quand une section est vide (« Aucune note. »…)
+// Donne le style des messages d'une section vide, comme « Aucune note. ».
 const CLASSE_MESSAGE_VIDE = 'text-sm text-muted'
 
-// Montant en euros, ou rien si non renseigné
+// Met un montant en euros, ou ne renvoie rien s'il n'est pas renseigné.
 const euros = (montant?: number) => (montant === undefined ? undefined : `${montant} €`)
 
-// Blocs de champs affichés en grille : le résumé, puis les conditions de la mission
+// Prépare les champs affichés en grille : le résumé, puis les conditions de la mission.
 const blocs = computed(() => {
   const o = opportunite.value
   if (!o) return []
@@ -486,7 +495,7 @@ const blocs = computed(() => {
         { label: 'Type de mission', valeur: o.typeMission },
         { label: 'Niveau recherché', valeur: o.niveauRecherche },
         { label: 'Température', valeur: o.temperature },
-        // Client final inconnu : on montre son secteur et sa taille à la place
+        // Quand le client final est inconnu, on montre son secteur et sa taille à la place.
         o.clientFinal
           ? { label: 'Client final', valeur: o.clientFinal }
           : { label: 'Client final (inconnu)', valeur: [o.clientFinalSecteur, o.clientFinalTaille].filter(Boolean).join(', ') },
@@ -498,7 +507,7 @@ const blocs = computed(() => {
           valeur: o.qualifieePar ? `${o.qualifieePar}, le ${formaterDate(o.dateQualification)}` : 'Pas encore qualifiée'
         },
         { label: 'Ouverture à l\'extérieur', valeur: o.dateOuvertureExterieur ? `À partir du ${formaterDate(o.dateOuvertureExterieur)}` : 'Sans objet' },
-        // Champs propres à certains statuts : relance, perte, signature
+        // Les champs suivants sont propres à certains statuts : ils n'apparaissent que s'ils sont remplis.
         ...(o.dateRelance ? [{ label: 'Date de relance', valeur: formaterDate(o.dateRelance) }] : []),
         ...(o.raisonPerte ? [{ label: 'Raison de la perte', valeur: o.raisonPerte }] : []),
         ...(o.preneur ? [{ label: 'Preneur', valeur: o.preneur }] : []),
@@ -526,7 +535,7 @@ const blocs = computed(() => {
   ]
 })
 
-// Positionnements au format de ListePersonnes : l'état sert de catégorie
+// Met les positionnements au format de ListePersonnes : l'état sert de catégorie.
 const personnesPositionnees = computed<PersonneListee[]>(() =>
   (opportunite.value?.positionnements ?? []).map(p => ({
     id: p.membreId,
@@ -537,7 +546,7 @@ const personnesPositionnees = computed<PersonneListee[]>(() =>
   }))
 )
 
-// Fil au format de UTimeline : un changement de statut se distingue par son icône
+// La route ne donne pas le genre d'un événement : un changement de statut se reconnaît au début de son titre.
 const evenements = computed<TimelineItem[]>(() =>
   (opportunite.value?.fil ?? []).map(e => ({
     date: `${formaterDate(e.date)} — ${e.auteur}`,
@@ -547,26 +556,27 @@ const evenements = computed<TimelineItem[]>(() =>
   }))
 )
 
-// Membre connecté, lu dans la session de nuxt-auth-utils
+// Lit le membre connecté dans la session.
 const { user } = useUserSession()
 
+// Montre l'attente pendant que le membre se positionne ou se désiste.
 const chargementPositionnement = ref(false)
 
-// État du positionnement du membre connecté sur cette opportunité (code en base), s'il en a un
+// Donne l'état du positionnement du membre connecté (code en base), s'il en a un.
 const monEtat = computed(() => {
   const membreId = user.value?.id
   return opportunite.value?.positionnements.find(p => p.membreId === membreId)?.etatCode
 })
 
-// Se positionner : jamais positionné ou désisté, et l'opportunité l'accepte (Signal ou Matching)
+// Un membre désisté peut se positionner à nouveau.
 const peutSePositionner = computed(() =>
   (!monEtat.value || monEtat.value === 'retire') && !!opportunite.value?.actionsAutorisees.sePositionner
 )
 
-// Se désister : seulement positionné ou présenté (retenu ou écarté relèvent de l'apporteur ou du moteur)
+// Une fois le membre retenu ou écarté, la décision revient à l'apporteur ou au moteur.
 const peutSeDesister = computed(() => monEtat.value === 'positionne' || monEtat.value === 'presente')
 
-// Se positionner (POST) ou se désister (DELETE) : la fiche est rechargée (carte des positionnements et fil)
+// Positionne le membre connecté (POST) ou le désiste (DELETE), puis recharge la fiche.
 async function changerPositionnement(method: 'POST' | 'DELETE') {
   const positionnement = method === 'POST'
   chargementPositionnement.value = true
@@ -582,10 +592,11 @@ async function changerPositionnement(method: 'POST' | 'DELETE') {
   }
 }
 
+// Ces deux raccourcis servent aux boutons de la carte des positionnements.
 const sePositionner = () => changerPositionnement('POST')
 const seDesister = () => changerPositionnement('DELETE')
 
-// Vérifie si l'utilisateur connecté est l'apporteur ou le moteur de l'opportunité
+// Indique si le membre connecté est l'apporteur ou le moteur de l'opportunité.
 const estApporteurOuMoteur = computed(() => {
   const membreId = user.value?.id
   const codes = opportunite.value?.codes
@@ -594,14 +605,15 @@ const estApporteurOuMoteur = computed(() => {
     || (codes.moteurId !== undefined && String(membreId) === String(codes.moteurId))
 })
 
-// Positionnements actifs (non retirés) pouvant être marqués comme présentés au client
+// Garde les positionnements des membres qui ne se sont pas désistés.
 const positionnementsActifs = computed(() =>
   (opportunite.value?.positionnements ?? []).filter(p => p.etatCode !== 'retire')
 )
 
+// Retient le membre dont l'état est en cours d'envoi : seul son bouton montre l'attente.
 const membreEnCours = ref<string | null>(null)
 
-// Bascule un profil entre "presente" (présenté au client) et "positionne"
+// Présente un membre au client, ou le repasse en « Positionné » s'il était déjà présenté.
 async function basculerPresente(membreId: string, etatActuel: string) {
   const nouvelEtat = etatActuel === 'presente' ? 'positionne' : 'presente'
   membreEnCours.value = membreId

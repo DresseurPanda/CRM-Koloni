@@ -1,6 +1,9 @@
-// Modification d'un compte (informations, rôle, état actif / désactivé, disponibilité), réservée aux administrateurs.
-// Seuls les champs envoyés sont modifiés ; une valeur vide efface un champ facultatif.
+// Modifie un compte : informations, rôle, disponibilité, activation ou désactivation (EF-02).
+// Seuls les champs envoyés changent ; une valeur vide efface un champ facultatif.
 // Un compte désactivé n'est jamais supprimé : ses traces sont conservées.
+// Droits  : administrateur.
+// Erreurs : 400 donnée invalide, 401 non connecté, 403 droit insuffisant, 404 compte introuvable,
+//           409 mail déjà utilisé ou dernier administrateur actif.
 import * as z from 'zod'
 import { DISPONIBILITES_DATEES, Role } from '#shared/types/utilisateur'
 
@@ -33,11 +36,10 @@ export default defineEventHandler(async (event) => {
   const champs: Record<string, unknown> = Object.fromEntries(
     Object.entries(corps).filter(([, valeur]) => valeur !== undefined)
   )
-  // Un membre qui passe dans un état sans date (en recherche, inconnue) perd sa date de disponibilité
+  // La base refuse une date pour les états qui n'en portent pas : l'ancienne date est donc effacée.
   if (corps.disponibilite && !DISPONIBILITES_DATEES.includes(corps.disponibilite)) champs.date_disponibilite = null
 
-  // Retirer le rôle administrateur ou désactiver un compte n'est permis que s'il reste un autre administrateur actif,
-  // sinon l'application se retrouverait sans personne pour gérer les comptes
+  // Il doit toujours rester un administrateur actif, sinon plus personne ne pourrait gérer les comptes.
   const retireAdmin = corps.role === Role.membre || corps.actif === false
 
   try {

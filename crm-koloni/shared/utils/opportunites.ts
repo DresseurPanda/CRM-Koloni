@@ -1,9 +1,9 @@
 /**
- * Codes des opportunités tels qu'ils sont stockés en base (sans accent) et leurs libellés français
+ * Ce fichier associe les codes des opportunités, stockés en base sans accent, à leurs libellés français.
  *
- * Partagé par l'application et le serveur (Nuxt importe automatiquement shared/utils des deux
- * côtés) : les listes déroulantes, la validation zod des routes et la traduction des réponses
- * en sont toutes déduites. Une valeur s'ajoute ou se renomme ici, et nulle part ailleurs.
+ * Il est partagé par l'application et le serveur : les listes déroulantes, la validation zod des routes
+ * et la traduction des réponses en sont toutes déduites. Côté code, une valeur s'ajoute ou se renomme ici
+ * seulement ; la contrainte CHECK de la base doit suivre.
  */
 
 export const LIBELLES_STATUT = {
@@ -65,7 +65,7 @@ export const LIBELLES_ETAT_POSITIONNEMENT = {
   retire: 'Retiré'
 } as const
 
-// Issue de la sollicitation d'un profil extérieur sur une opportunité ; vide tant qu'elle est en cours
+// Une sollicitation en cours n'a pas d'issue : cet état n'a donc pas de code ici.
 export const LIBELLES_ISSUE_SOLLICITATION = {
   presente: 'Présenté',
   retenu: 'Retenu',
@@ -75,15 +75,15 @@ export const LIBELLES_ISSUE_SOLLICITATION = {
   sans_retour_client: 'Sans retour du client'
 } as const
 
-// Codes d'une liste, au format attendu par z.enum (au moins un élément)
+/** Renvoie les codes d'une liste, au format attendu par z.enum (au moins un élément). */
 export const codesDe = <T extends Record<string, string>>(libelles: T) =>
   Object.keys(libelles) as [keyof T & string, ...(keyof T & string)[]]
 
-// Options d'une liste déroulante (USelect, URadioGroup) : le libellé affiché, le code envoyé
+/** Transforme une liste en options pour USelect ou URadioGroup : le libellé est affiché, le code est envoyé. */
 export const optionsDe = <T extends Record<string, string>>(libelles: T) =>
   Object.entries(libelles).map(([value, label]) => ({ label, value: value as keyof T & string }))
 
-// Date AAAA-MM-JJ (ou AAAA-MM-JJTHH:MM) → JJ/MM/AAAA (à HH:MM) ; chaîne vide si pas de date
+/** Convertit AAAA-MM-JJ en JJ/MM/AAAA, suivi de l'heure s'il y en a une ; renvoie un texte vide sans date. */
 export function formaterDate(iso?: string | null): string {
   if (!iso) return ''
   const [date, heure] = iso.split('T')

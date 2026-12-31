@@ -1,9 +1,10 @@
 <!--
-  SollicitationsOpportunite — carte des profils extérieurs sollicités sur une opportunité
-  Une ligne par profil : qui l'a sollicité, quand, et l'issue (modifiable selon les droits).
+  SollicitationsOpportunite : affiche la carte des profils extérieurs sollicités sur une opportunité (EF-20).
+  Chaque ligne dit qui a sollicité le profil, quand, et avec quelle issue (modifiable selon les droits).
   Props :
-    opportunite — fiche de l'opportunité (sollicitations et actions autorisées)
-  Émet : modifie après une sollicitation ou un changement d'issue, pour que la page recharge la fiche
+    opportunite : fiche de l'opportunité, dont on lit les sollicitations et les droits.
+  Événements :
+    modifie : émis après une sollicitation ou un changement d'issue, pour que la page recharge la fiche.
 -->
 <template>
   <CarteTitree
@@ -85,15 +86,18 @@ const props = defineProps<{ opportunite: OpportuniteDetail }>()
 const emit = defineEmits<{ modifie: [] }>()
 
 const toast = useToast()
+// Ouvre ou ferme la fenêtre de sollicitation d'un profil.
 const fenetreOuverte = ref(false)
 
-// Une liste déroulante n'accepte pas de valeur vide : « En cours » a son propre code, envoyé en null
+// Une liste déroulante n'accepte pas de valeur vide : « En cours » a donc son propre code, envoyé en null.
 const EN_COURS = 'en_cours'
+// Propose « En cours », puis les issues partagées avec le serveur.
 const issues = [{ label: 'En cours', value: EN_COURS }, ...optionsDe(LIBELLES_ISSUE_SOLLICITATION)]
 
-// Profil dont l'issue est en cours d'enregistrement
+// Pendant l'enregistrement d'une issue, toutes les listes sont bloquées et seule celle de ce profil montre l'attente.
 const profilEnCours = ref<string>()
 
+// Enregistre l'issue choisie pour un profil, puis prévient la page, qui recharge la fiche.
 async function changerIssue(profilId: string, valeur: string) {
   profilEnCours.value = profilId
   try {

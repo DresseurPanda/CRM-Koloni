@@ -1,6 +1,7 @@
-// Modification d'une entreprise cliente (ouverte à tout membre connecté, comme pour les contacts)
+// Modifie une entreprise cliente (EF-19).
 // Seuls les champs envoyés changent ; envoyer null (ou un texte vide) efface un champ facultatif.
-// Le trigger du journal enregistre la modification, avec le membre connecté comme auteur.
+// Droits  : tout membre connecté.
+// Erreurs : 400 donnée invalide, 401 non connecté, 404 entreprise introuvable, 409 nom déjà utilisé.
 import * as z from 'zod'
 
 const params = z.object({
@@ -24,7 +25,6 @@ export default defineEventHandler(async (event) => {
   const { id } = await getValidatedRouterParams(event, params.parse)
   const corps = await lireCorps(event, schema)
 
-  // Seuls les champs envoyés sont mis à jour
   const champs = Object.fromEntries(Object.entries(corps).filter(([, valeur]) => valeur !== undefined))
 
   try {

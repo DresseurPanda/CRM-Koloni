@@ -1,8 +1,11 @@
 <!--
-  Formulaire d'un profil extérieur, commun à la création (POST /api/profils-exterieurs)
-  et à la modification (PATCH /api/profils-exterieurs/[id]).
-  Les champs suivent la table profil_exterieur : le niveau est envoyé en code (operationnel, senior,
-  expert) et affiché en libellé ; une technologie inconnue est créée à l'enregistrement.
+  FormulaireProfilExterieur : crée ou modifie la fiche d'un profil extérieur (EF-20).
+  Une technologie inconnue est créée à l'enregistrement, puis une fenêtre propose de la compléter.
+  Props :
+    profilId         : profil à modifier ; sans lui, le formulaire crée un profil (facultatif).
+    valeursInitiales : valeurs de la fiche à modifier (facultatif).
+  Événements :
+    enregistre : émis une fois le profil modifié, pour que la page recharge la fiche.
 -->
 <template>
   <UForm
@@ -175,8 +178,7 @@
     </footer>
   </UForm>
 
-  <!-- Après l'enregistrement : les technologies créées à la volée, à rattacher à leur famille
-       (nouvel onglet) ; fermer la fenêtre mène à la fiche du profil -->
+  <!-- Les liens s'ouvrent dans un nouvel onglet, pour pouvoir compléter toutes les technologies créées. -->
   <UModal
     v-model:open="completionOuverte"
     title="Informations à compléter"
@@ -217,25 +219,23 @@
 import type { ObjetCree } from '#shared/types/referentiels'
 
 const props = defineProps<{
-  // Absent : création ; présent : modification de ce profil
   profilId?: string
-  // Valeurs de départ (la fiche à modifier) ; sans elles, celles d'un nouveau profil
   valeursInitiales?: ChampsProfilExterieur
 }>()
 
 const emit = defineEmits<{
-  // Profil modifié : la page recharge la fiche
   enregistre: []
 }>()
 
 const router = useRouter()
 const toast = useToast()
 
-// Technologies existantes : la même liste que le formulaire d'opportunité
+// Charge les technologies existantes, avec la même route que le formulaire d'opportunité.
 const { data: options, refresh: rechargerOptions } = await useFetch<{ technologies: string[] }>('/api/opportunites/options', {
   default: () => ({ technologies: [] })
 })
 
+// Le formulaire part des valeurs de la fiche, ou de champs vides pour un nouveau profil.
 const form = reactive<ChampsProfilExterieur>(props.valeursInitiales
   ? { ...props.valeursInitiales, technologies: [...props.valeursInitiales.technologies] }
   : {
@@ -249,22 +249,24 @@ const form = reactive<ChampsProfilExterieur>(props.valeursInitiales
       technologies: []
     })
 
-// Options du niveau, déduites des codes partagés avec le serveur (shared/utils/opportunites.ts)
+// Les options viennent des codes partagés avec le serveur (shared/utils/opportunites.ts).
 const niveaux = optionsDe(LIBELLES_NIVEAU)
 
-// Technologies saisies qui n'existaient pas encore (créées à l'enregistrement)
+// Ces technologies n'existent pas encore en base : elles seront créées à l'enregistrement.
 const technologiesSaisies = ref<string[]>([])
+// Réunit les technologies de la base et celles saisies dans le formulaire.
 const technologiesDisponibles = computed(() => [...options.value.technologies, ...technologiesSaisies.value])
+// Retient le texte tapé dans la recherche de technologies.
 const rechercheTechnologie = ref('')
 
-// « Créer … » n'est proposé que pour une technologie absente de la liste, sans tenir compte de la casse
-// (la base refuse les doublons de nom à la casse près)
+// « Créer … » n'est proposé que pour une technologie absente de la liste, sans tenir compte de la casse,
+// car la base refuse deux noms qui ne diffèrent que par la casse.
 const creationProposee = computed(() => {
   const valeur = rechercheTechnologie.value.trim().toLowerCase()
   return Boolean(valeur) && !technologiesDisponibles.value.some(t => t.toLowerCase() === valeur) ? 'always' : false
 })
 
-// « Créer … » émet seulement l'événement create : on ajoute la technologie à la liste puis on la sélectionne
+// « Créer … » émet seulement l'événement create : c'est à nous d'ajouter la technologie et de la sélectionner.
 function creerTechnologie(saisie: string) {
   const valeur = saisie.trim()
   if (!valeur) return
@@ -272,29 +274,34 @@ function creerTechnologie(saisie: string) {
   const technologie = existante ?? valeur
   if (!existante) technologiesSaisies.value.push(valeur)
   if (!form.technologies.includes(technologie)) form.technologies.push(technologie)
-  // La sélection multiple reste ouverte : on vide la recherche pour taper la technologie suivante
+  // La sélection multiple reste ouverte : on vide la recherche pour taper la technologie suivante.
   rechercheTechnologie.value = ''
 }
 
+// Montre l'attente sur le bouton pendant l'envoi.
 const enregistrement = ref(false)
+// Retient le profil enregistré, pour la suite de la saisie.
 const idProfil = ref<string>()
+// Liste les technologies créées avec le profil et encore à compléter.
 const technologiesACompleter = ref<ObjetCree[]>([])
 
+// Ouvre la fenêtre des technologies créées tant qu'il en reste à compléter.
 const completionOuverte = computed({
   get: () => technologiesACompleter.value.length > 0,
-  // Fermer la fenêtre (Échap, clic à côté) mène aussi à la fiche du profil
+  // Le profil est déjà enregistré : fermer la fenêtre (Échap, clic à côté) termine aussi la saisie.
   set: (ouverte) => {
     if (!ouverte) terminer()
   }
 })
 
-// Création : on va sur la fiche du profil ; modification : la page recharge la fiche
+// Après une création, ouvre la fiche du profil ; après une modification, prévient la page, qui recharge la fiche.
 async function terminer() {
   technologiesACompleter.value = []
   if (props.profilId) emit('enregistre')
   else await router.push(`/profils-exterieurs/${idProfil.value}`)
 }
 
+// Crée ou modifie le profil, puis propose de compléter les technologies créées.
 async function enregistrer() {
   if (!form.prenom.trim() || !form.nom.trim() || !form.moyenContact.trim()) {
     toast.add({ title: 'Le prénom, le nom et le moyen de contact sont obligatoires.', color: 'error' })
@@ -308,16 +315,16 @@ async function enregistrer() {
       modification ? `/api/profils-exterieurs/${props.profilId}` : '/api/profils-exterieurs',
       {
         method: modification ? 'PATCH' : 'POST',
-        // null plutôt qu'undefined : en modification, un champ vidé doit être effacé, pas ignoré
+        // En modification, un champ vidé doit être effacé (null) et non ignoré (undefined).
         body: { ...form, niveau: form.niveau ?? null, tjm: form.tjm ?? null }
       }
     )
     toast.add({ title: modification ? 'Profil modifié' : 'Profil extérieur enregistré', color: 'success' })
     idProfil.value = resultat.id
-    // Les technologies créées font maintenant partie de la liste de la base
+    // Les technologies créées font maintenant partie de la liste de la base.
     await rechargerOptions()
     technologiesSaisies.value = []
-    // Rien de nouveau à compléter : on termine tout de suite ; sinon la fenêtre s'ouvre
+    // La fenêtre s'ouvre dès que cette liste n'est plus vide ; sinon, il n'y a rien à compléter.
     if (resultat.objetsCrees.technologies.length) technologiesACompleter.value = resultat.objetsCrees.technologies
     else await terminer()
   } catch (error) {

@@ -1,5 +1,6 @@
-// Création de la fiche d'un profil contacté hors collectif (ouverte à tout membre connecté)
-// L'auteur de la saisie est le membre connecté.
+// Crée la fiche d'un profil extérieur au collectif, dont l'auteur est le membre connecté (EF-20).
+// Droits  : tout membre connecté.
+// Erreurs : 400 donnée invalide, 401 non connecté.
 export default defineEventHandler(async (event) => {
   const session = await exigerSession(event)
   const profil = await lireCorps(event, champsProfilExterieur)

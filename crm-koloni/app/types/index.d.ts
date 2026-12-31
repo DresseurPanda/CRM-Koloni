@@ -1,13 +1,17 @@
-// Listes de codes et libellés, partagées avec le serveur (un seul endroit les définit)
+/**
+ * Ce fichier regroupe les types globaux de l'application, utilisables sans import.
+ */
+
+// ListesOpportunite : reprend les listes de codes et de libellés partagées avec le serveur.
 type ListesOpportunite = typeof import('../../shared/utils/opportunites')
 
-// StatutOpportunite — libellé d'un des 7 statuts du cycle de vie (recueil de besoins §3.3)
+// StatutOpportunite : contient le libellé d'un des 7 statuts du cycle de vie.
 type StatutOpportunite = ListesOpportunite['LIBELLES_STATUT'][keyof ListesOpportunite['LIBELLES_STATUT']]
 
-// Temperature — libellé du niveau de maturité d'une opportunité (recueil de besoins §3.3)
+// Temperature : contient le libellé du niveau de maturité d'une opportunité.
 type Temperature = ListesOpportunite['LIBELLES_TEMPERATURE'][keyof ListesOpportunite['LIBELLES_TEMPERATURE']]
 
-// Opportunite — opportunité commerciale suivie dans le CRM
+// Opportunite : décrit une ligne de la liste des opportunités (GET /api/opportunites).
 interface Opportunite {
   id: string
   titre: string // intitulé résumant le besoin
@@ -21,7 +25,7 @@ interface Opportunite {
   dateSignal: string // date de détection de l'opportunité (AAAA-MM-JJ)
 }
 
-// OpportuniteDetail — fiche complète d'une opportunité (GET /api/opportunites/:id), libellés en français
+// OpportuniteDetail : décrit la fiche complète d'une opportunité, avec les libellés (GET /api/opportunites/:id).
 interface OpportuniteDetail {
   id: string
   titre: string
@@ -82,7 +86,7 @@ interface OpportuniteDetail {
   fil: { date: string, auteur: string, titre: string, detail?: string }[] // du plus récent au plus ancien
 }
 
-// ChampsOpportunite — saisie du formulaire de création et de modification d'une opportunité (codes en base)
+// ChampsOpportunite : décrit la saisie du formulaire d'une opportunité, avec les codes de la base.
 interface ChampsOpportunite {
   titre: string
   source?: keyof ListesOpportunite['LIBELLES_SOURCE']
@@ -110,7 +114,7 @@ interface ChampsOpportunite {
   technologiePrincipale?: string
 }
 
-// PositionnementOpportunite — membre positionné sur une opportunité, avec l'état de son positionnement
+// PositionnementOpportunite : décrit un membre positionné sur une opportunité et l'état de son positionnement.
 interface PositionnementOpportunite {
   membreId: string
   nom: string
@@ -122,40 +126,40 @@ interface PositionnementOpportunite {
   commentaire?: string
 }
 
-// NuxtUiColor — couleurs acceptées par les composants Nuxt UI (UBadge, UButton…)
+// NuxtUiColor : liste les couleurs acceptées par les composants Nuxt UI, déclarées dans nuxt.config.ts.
 type NuxtUiColor = 'primary' | 'secondary' | 'success' | 'info' | 'warning' | 'error' | 'neutral'
   | 'violet' | 'pink' | 'orange' | 'teal' | 'cyan' | 'rose' | 'indigo' | 'lime' | 'fuchsia' | 'purple'
 
-// BadgeItem — pastille affichée dans TableauOpportunites
+// BadgeItem : décrit une pastille affichée dans TableauOpportunites.
 interface BadgeItem {
-  label: string // texte affiché
-  color: NuxtUiColor // couleur Nuxt UI
+  label: string
+  color: NuxtUiColor
   icon?: string // icône affichée avant le label (nom Iconify)
   trailingIcon?: string // icône affichée après le label (nom Iconify)
   tooltip?: string // infobulle au survol sur desktop
   to?: string // si présent : pastille cliquable (NuxtLink)
 }
 
-// Contact — personne rattachée à une entreprise cliente (cahier des charges §3.3)
+// Contact : décrit une personne côté client, rattachée ou non à une entreprise.
 interface Contact {
   id: string
   nom: string
   prenom: string
   role?: string // fonction chez le client (colonne « Poste »)
   entrepriseId?: string // facultative : le contact peut être saisi avant que son entreprise soit connue
-  entreprise?: string // nom de l'entreprise
+  entreprise?: string
   mail?: string
   telephone?: string
   lienLinkedin?: string
 }
 
-// EntrepriseCliente — société cliente proposée dans la liste déroulante d'un contact
+// EntrepriseCliente : décrit une société cliente proposée dans la liste déroulante d'un contact.
 interface EntrepriseCliente {
   id: string
   nom: string
 }
 
-// ConsultantListe — ligne de la vue unifiée membres et profils extérieurs (GET /api/consultants)
+// ConsultantListe : décrit un membre ou un profil extérieur de la liste unique (GET /api/consultants).
 interface ConsultantListe {
   id: string
   origine: 'membre' | 'exterieur'
@@ -169,7 +173,7 @@ interface ConsultantListe {
   dateSollicitation?: string // AAAA-MM-JJ de la dernière sollicitation, uniquement pour un profil extérieur
 }
 
-// ProfilExterieurListe — profil extérieur proposé à la sollicitation (GET /api/profils-exterieurs)
+// ProfilExterieurListe : décrit un profil extérieur proposé à la sollicitation (GET /api/profils-exterieurs).
 interface ProfilExterieurListe {
   id: string
   nom: string
@@ -180,7 +184,7 @@ interface ProfilExterieurListe {
   dateSollicitation?: string // AAAA-MM-JJ de la dernière sollicitation ; absente si jamais sollicité
 }
 
-// ChampsProfilExterieur — saisie du formulaire de création et de modification d'un profil extérieur
+// ChampsProfilExterieur : décrit la saisie du formulaire d'un profil extérieur.
 interface ChampsProfilExterieur {
   prenom: string
   nom: string
@@ -194,7 +198,7 @@ interface ChampsProfilExterieur {
   technologies: string[] // noms ; une technologie inconnue est créée à l'enregistrement
 }
 
-// SollicitationOpportunite — profil extérieur sollicité sur une opportunité, vu depuis la fiche de l'opportunité
+// SollicitationOpportunite : décrit une sollicitation vue depuis la fiche de l'opportunité.
 interface SollicitationOpportunite {
   profilId: string
   nom: string
@@ -205,7 +209,7 @@ interface SollicitationOpportunite {
   libelleIssue?: string
 }
 
-// SollicitationProfil — sollicitation d'un profil extérieur sur une opportunité
+// SollicitationProfil : décrit une sollicitation vue depuis la fiche du profil extérieur.
 interface SollicitationProfil {
   opportuniteId: string
   titre: string
@@ -216,7 +220,7 @@ interface SollicitationProfil {
   libelleIssue?: string
 }
 
-// ProfilExterieurDetail — fiche d'un profil extérieur (GET /api/profils-exterieurs/:id)
+// ProfilExterieurDetail : décrit la fiche d'un profil extérieur (GET /api/profils-exterieurs/:id).
 interface ProfilExterieurDetail extends Omit<ChampsProfilExterieur, 'lienLinkedin' | 'experiencesCles' | 'ville' | 'disponibilite'> {
   id: string
   lienLinkedin?: string
@@ -229,7 +233,7 @@ interface ProfilExterieurDetail extends Omit<ChampsProfilExterieur, 'lienLinkedi
   sollicitations: SollicitationProfil[] // de la plus récente à la plus ancienne
 }
 
-// PersonneListee — personne affichée en puce dans ListePersonnes
+// PersonneListee : décrit une personne affichée en puce dans ListePersonnes.
 interface PersonneListee {
   id: string
   mail: string
@@ -238,7 +242,7 @@ interface PersonneListee {
   categorie?: string // label de la CategoriePersonne de la puce (ex. état d'un positionnement)
 }
 
-// CategoriePersonne — groupe de puces dans ListePersonnes, avec sa couleur
+// CategoriePersonne : décrit un groupe de puces dans ListePersonnes, avec sa couleur.
 interface CategoriePersonne {
   label: string // texte de la case à cocher et du titre du groupe
   color?: NuxtUiColor // couleur des puces du groupe ; défaut : la prop color de ListePersonnes

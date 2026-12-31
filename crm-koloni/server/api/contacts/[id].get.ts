@@ -1,4 +1,6 @@
-// Fiche d'un contact côté client
+// Renvoie la fiche d'un contact côté client (EF-19).
+// Droits  : tout membre connecté.
+// Erreurs : 400 identifiant invalide, 401 non connecté, 404 contact introuvable.
 interface LigneContact {
   id: string
   nom: string

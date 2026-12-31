@@ -1,4 +1,6 @@
-// Fiche d'une entreprise cliente, pour la compléter ou la corriger (ouverte à tout membre connecté)
+// Renvoie la fiche d'une entreprise cliente, pour la compléter ou la corriger (EF-19).
+// Droits  : tout membre connecté.
+// Erreurs : 400 identifiant invalide, 401 non connecté, 404 entreprise introuvable.
 import * as z from 'zod'
 import type { EntrepriseDetail } from '#shared/types/referentiels'
 

@@ -1,4 +1,8 @@
-// Rattachement d'un contact existant à une opportunité, journalisé par le trigger trg_journal_opportunite_contact
+// Rattache un contact existant à une opportunité (EF-19).
+// Le trigger trg_journal_opportunite_contact journalise ce rattachement.
+// Droits  : apporteur, moteur, preneur ou administrateur.
+// Erreurs : 400 donnée invalide ou contact introuvable, 401 non connecté, 403 droit insuffisant,
+//           404 opportunité introuvable, 409 contact déjà rattaché.
 import * as z from 'zod'
 
 const params = z.object({

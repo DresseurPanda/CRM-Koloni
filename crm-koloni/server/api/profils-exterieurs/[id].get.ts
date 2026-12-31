@@ -1,4 +1,6 @@
-// Fiche d'un profil extérieur, avec ses technologies et ses sollicitations
+// Renvoie la fiche d'un profil extérieur, avec ses technologies et ses sollicitations (EF-20).
+// Droits  : tout membre connecté.
+// Erreurs : 400 identifiant invalide, 401 non connecté, 404 profil introuvable.
 interface LigneProfil {
   id: string
   nom: string
@@ -40,7 +42,7 @@ export default defineEventHandler(async (event) => {
       JOIN profil_exterieur_resume r ON r.id = p.id
       WHERE p.id = ${id}
     `,
-    // Une ligne par opportunité, de la plus récente sollicitation à la plus ancienne
+    // Il y a une ligne par opportunité, de la sollicitation la plus récente à la plus ancienne.
     sql<LigneSollicitation[]>`
       SELECT o.id::text AS opportunite_id, o.titre, o.statut, m.prenom || ' ' || m.nom AS sollicite_par,
              to_char(s.date_sollicitation, 'YYYY-MM-DD') AS date_sollicitation, s.issue
@@ -77,7 +79,7 @@ export default defineEventHandler(async (event) => {
       statut: libelleStatut(s.statut),
       sollicitePar: s.sollicite_par,
       date: s.date_sollicitation,
-      // Issue vide : sollicitation en cours
+      // L'issue reste vide tant que la sollicitation est en cours.
       issue: nullEnUndefined(s.issue),
       libelleIssue: libelleIssueSollicitation(s.issue)
     }))

@@ -1,4 +1,7 @@
-// Fiche du membre connecté
+// Renvoie la fiche du membre connecté (EF-22).
+// La disponibilité est à confirmer si elle n'a jamais été déclarée ou si elle date de plus de 30 jours.
+// Droits  : tout membre connecté, pour lui-même.
+// Erreurs : 401 non connecté, 404 profil introuvable.
 import type { Disponibilite, ProfilMembre, Role } from '#shared/types/utilisateur'
 
 interface LigneProfil {

@@ -1,3 +1,8 @@
+// Présente un membre positionné au client, ou annule cette présentation (EF-16).
+// Une présentation fait passer une opportunité en Signal ou en Matching au statut Proposé.
+// Droits  : apporteur ou moteur, mais pas l'administrateur.
+// Erreurs : 400 donnée invalide ou opportunité non qualifiée, 401 non connecté, 403 droit insuffisant,
+//           404 opportunité ou positionnement introuvable, 409 membre désisté.
 import * as z from 'zod'
 
 const paramsSchema = z.object({

@@ -1,9 +1,10 @@
 <!--
-  RappelIssuePreneur — alerte d'une opportunité signée dont le preneur est un profil extérieur pas encore « Retenu »
+  RappelIssuePreneur : signale une opportunité signée dont le preneur extérieur n'est pas encore « Retenu » (EF-20).
   Rien n'est affiché dans les autres cas. Le bouton « Passer à Retenu » dépend des droits du membre connecté.
   Props :
-    opportunite — fiche de l'opportunité (statut, preneur, sollicitations et actions autorisées)
-  Émet : modifie une fois l'issue enregistrée, pour que la page recharge la fiche
+    opportunite : fiche de l'opportunité, dont on lit le statut, le preneur, les sollicitations et les droits.
+  Événements :
+    modifie : émis une fois l'issue enregistrée, pour que la page recharge la fiche.
 -->
 <template>
   <UAlert
@@ -37,15 +38,17 @@ const emit = defineEmits<{ modifie: [] }>()
 
 const toast = useToast()
 
-// Sollicitation du preneur extérieur, seulement si l'opportunité est signée et l'issue différente de « Retenu »
+// Retrouve la sollicitation du preneur extérieur, si l'opportunité est signée et l'issue différente de « Retenu ».
 const sollicitation = computed(() => {
   const { codes, sollicitations } = props.opportunite
   if (codes.statut !== 'signe') return undefined
   return sollicitations.find(s => s.profilId === codes.preneurProfilExterieurId && s.issue !== 'retenu')
 })
 
+// Montre l'attente sur le bouton pendant l'envoi.
 const enregistrement = ref(false)
 
+// Enregistre l'issue « Retenu », puis prévient la page, qui recharge la fiche.
 async function passerARetenu() {
   if (!sollicitation.value) return
   enregistrement.value = true

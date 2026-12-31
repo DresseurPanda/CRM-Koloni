@@ -1,9 +1,9 @@
 <!--
-  BarrePagination — barre de pagination centrée
+  BarrePagination : affiche une barre de pagination centrée.
   Props :
-    total        — nombre total d'éléments à paginer
-    itemsPerPage — nombre d'éléments affichés par page
-  v-model:page — page courante (commence à 1)
+    total        : nombre total d'éléments à paginer.
+    itemsPerPage : nombre d'éléments affichés par page.
+  v-model:page : page courante, à partir de 1.
 -->
 <template>
   <div class="flex justify-center">

@@ -1,3 +1,9 @@
+/**
+ * Ce fichier définit qui peut agir sur une opportunité (EF-03).
+ *
+ * La fiche renvoie ces droits à la page, qui masque les boutons interdits, et chaque route les revérifie.
+ */
+
 import type { H3Event } from 'h3'
 import { Role } from '#shared/types/utilisateur'
 import { exigerSession } from './auth'
@@ -38,6 +44,7 @@ interface LigneDroitsOpportunite {
   positionne: boolean
 }
 
+/** Indique, pour chaque action, si le membre peut la faire selon son rôle, sa place et l'état de l'opportunité. */
 export const calculerActionsAutoriseesOpportunite = ({
   role,
   membreId,
@@ -53,6 +60,7 @@ export const calculerActionsAutoriseesOpportunite = ({
   const apporteur = membreId === apporteurId
   const moteur = membreId === moteurId
   const preneur = membreId === preneurMembreId
+  // En contact direct avec le recruteur, le membre positionné mène l'échange : il peut donc suivre le statut lui-même.
   const membreAutoriseAChangerStatut = administrateur
     || apporteur
     || moteur
@@ -72,6 +80,10 @@ export const calculerActionsAutoriseesOpportunite = ({
   }
 }
 
+/**
+ * Vérifie que le membre connecté peut faire cette action, puis renvoie sa session.
+ * Refuse avec 401 sans connexion, 404 si l'opportunité n'existe pas et 403 si le droit manque.
+ */
 export const exigerActionOpportunite = async (
   event: H3Event,
   opportuniteId: string,
@@ -117,6 +129,6 @@ export const exigerActionOpportunite = async (
     throw createError({ statusCode: 403, statusMessage: 'Action non autorisée sur cette opportunité' })
   }
 
-  // Renvoyée pour que la route connaisse l'auteur de l'écriture sans relire la session
+  // La session est renvoyée pour que la route connaisse l'auteur de l'écriture sans la relire.
   return session
 }

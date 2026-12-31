@@ -1,4 +1,6 @@
-// Fiche complète d'un membre, pour le formulaire de modification (réservée aux administrateurs)
+// Renvoie la fiche complète d'un membre, pour le formulaire de modification (EF-02).
+// Droits  : administrateur.
+// Erreurs : 400 identifiant invalide, 401 non connecté, 403 droit insuffisant, 404 compte introuvable.
 import * as z from 'zod'
 import type { CompteDetail, Disponibilite, Role } from '#shared/types/utilisateur'
 

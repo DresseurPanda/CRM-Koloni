@@ -1,4 +1,6 @@
-// Liste des familles de technologies par ordre alphabétique (choix de la famille d'une technologie)
+// Renvoie la liste des familles de technologies, pour choisir celle d'une technologie (EF-19).
+// Droits  : tout membre connecté.
+// Erreurs : 401 non connecté.
 import type { FamilleTechnologie } from '#shared/types/referentiels'
 
 export default defineEventHandler(async (event): Promise<FamilleTechnologie[]> => {

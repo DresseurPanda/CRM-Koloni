@@ -1,6 +1,6 @@
 <!--
-  InfoUtilisateur — nom et rôle de l'utilisateur connecté (affiché dans le menu)
-  Aucune prop : l'utilisateur est lu via useAuth()
+  InfoUtilisateur : affiche dans le menu le nom et le rôle du membre connecté, avec un lien vers son profil.
+  Le composant n'a aucune prop : il lit le membre avec useAuth().
 -->
 <template>
   <UButton
@@ -14,10 +14,12 @@
 </template>
 
 <script lang="ts" setup>
+// Lit le membre connecté et son rôle dans la session.
 const { user, isAdmin } = useAuth()
 
-// Repli si la session ne contient pas encore d'utilisateur
+// La session peut ne pas encore contenir d'utilisateur, d'où le texte de repli.
 const nomComplet = computed(() => user.value ? `${user.value.prenom} ${user.value.nom}` : 'Utilisateur inconnu')
 
+// Donne le rôle affiché entre parenthèses après le nom.
 const libelleRole = computed(() => isAdmin.value ? 'Administrateur' : 'Membre')
 </script>

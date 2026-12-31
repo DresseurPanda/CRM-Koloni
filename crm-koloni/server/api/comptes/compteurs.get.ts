@@ -1,4 +1,7 @@
-// Totaux affichés en tête de la page d'administration : membres actifs, désactivés, administrateurs, par disponibilité
+// Renvoie les totaux affichés en tête de la page des comptes (EF-02).
+// Hormis le total des désactivés, seuls les membres actifs sont comptés.
+// Droits  : administrateur.
+// Erreurs : 401 non connecté, 403 droit insuffisant.
 import type { CompteursComptes } from '#shared/types/utilisateur'
 
 interface LigneCompteurs {

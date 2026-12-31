@@ -1,13 +1,15 @@
 <!--
-  FenetreChangementStatut — fenêtre (UModal) qui fait passer une opportunité à un autre statut
-  Transitions libres (saut, retour en arrière, réouverture), avec les champs propres au statut choisi :
-  raison de la perte pour Perdu, date de relance pour En pause. Signé et Perdu demandent aussi la date de clôture ; Signé
-  clôture l'opportunité : preneur (membre positionné ou profil extérieur sollicité), TJM preneur et nombre de jours.
-  Une opportunité rouverte garde ses champs de clôture, repréremplis à la signature suivante.
+  FenetreChangementStatut : fait passer une opportunité à un autre statut, dans une fenêtre UModal (EF-07, EF-11).
+  Les transitions sont libres (saut, retour en arrière, réouverture). Le statut choisi fait apparaître ses champs :
+    Perdu demande la raison de la perte et propose une date de clôture.
+    En pause demande une date de relance.
+    Signé demande le preneur, son TJM, le nombre de jours et la date de clôture.
+  Une opportunité rouverte garde ses champs de clôture, qui préremplissent la signature suivante.
   Props :
-    opportunite — fiche de l'opportunité (statut actuel, qualification, champs de clôture, preneurs possibles)
-  v-model:open — fenêtre ouverte ou fermée ; « Annuler », Échap ou un clic à côté la ferment
-  Émet : modifie une fois le statut enregistré, pour que la page recharge la fiche
+    opportunite : fiche de l'opportunité, dont on lit le statut, la qualification, la clôture et les preneurs possibles.
+  v-model:open : fenêtre ouverte ou fermée.
+  Événements :
+    modifie : émis une fois le statut enregistré, pour que la page recharge la fiche.
 -->
 <template>
   <UModal
@@ -63,7 +65,7 @@
           />
         </UFormField>
 
-        <!-- Signé : le preneur et les conditions réelles de la mission, exigés par la base -->
+        <!-- La base refuse le statut Signé si un seul de ces champs manque. -->
         <template v-if="form.statut === 'signe'">
           <UFormField
             label="Preneur"
@@ -79,7 +81,7 @@
             />
           </UFormField>
 
-          <!-- Simple avertissement : la clôture reste possible -->
+          <!-- Ce n'est qu'un avertissement : la clôture reste possible. -->
           <UAlert
             v-if="preneurNonRetenu"
             color="warning"
@@ -115,7 +117,7 @@
           </UFormField>
         </template>
 
-        <!-- Clôture en Signé comme en Perdu : date du jour par défaut, modifiable -->
+        <!-- La date de clôture sert à Signé comme à Perdu : elle vaut la date du jour par défaut. -->
         <UFormField
           v-if="form.statut === 'signe' || form.statut === 'perdu'"
           label="Date de clôture"
@@ -138,7 +140,7 @@
         variant="outline"
         @click="ouverte = false"
       />
-      <!-- Bouton hors du formulaire (pied de la fenêtre) : relié à lui par l'attribut form -->
+      <!-- Le pied de la fenêtre est hors du formulaire : l'attribut form relie le bouton à celui-ci. -->
       <UButton
         type="submit"
         :form="idFormulaire"
@@ -161,12 +163,13 @@ const emit = defineEmits<{ modifie: [] }>()
 const ouverte = defineModel<boolean>('open', { default: false })
 
 const toast = useToast()
+// Relie le bouton du pied de la fenêtre au formulaire, placé dans le corps.
 const idFormulaire = useId()
 
-// Seuls statuts qu'une opportunité non qualifiée peut prendre (même règle que la route)
+// Une opportunité non qualifiée ne peut prendre que ces statuts ; la route applique la même règle.
 const STATUTS_SANS_QUALIFICATION: CodeStatut[] = ['signal', 'perdu', 'en_pause']
 
-// Tous les statuts sauf l'actuel
+// Propose tous les statuts permis, sauf l'actuel.
 const statutsProposes = computed(() => {
   const qualifiee = Boolean(props.opportunite.qualifieePar)
   return optionsDe(LIBELLES_STATUT)
@@ -174,8 +177,8 @@ const statutsProposes = computed(() => {
     .filter(option => qualifiee || STATUTS_SANS_QUALIFICATION.includes(option.value))
 })
 
-// Preneurs possibles (calculés par la route de détail) : membres positionnés et profils extérieurs sollicités.
-// La valeur d'une ligne est « membre:12 » ou « exterieur:3 », pour savoir de quelle liste elle vient.
+// Un membre et un profil extérieur peuvent avoir le même identifiant :
+// la valeur d'une ligne vaut donc « membre:12 » ou « exterieur:3 ».
 const preneursProposes = computed<SelectMenuItem[][]>(() => {
   const { membres, profilsExterieurs } = props.opportunite.preneursPossibles
   return [
@@ -190,7 +193,7 @@ const preneursProposes = computed<SelectMenuItem[][]>(() => {
   ]
 })
 
-// Saisie de la fenêtre : statut choisi (code en base), puis les champs propres à Perdu, En pause et Signé
+// Contient le statut choisi (code en base), puis les champs propres à Perdu, En pause et Signé.
 const form = reactive<{
   statut?: CodeStatut
   raisonPerte: string
@@ -209,12 +212,12 @@ const form = reactive<{
   dateCloture: ''
 })
 
-// Sollicitation du profil extérieur choisi comme preneur, si son issue n'est pas « Retenu »
+// Retrouve la sollicitation du profil extérieur choisi comme preneur, si son issue n'est pas « Retenu ».
 const preneurNonRetenu = computed(() =>
   props.opportunite.sollicitations.find(s => form.preneur === `exterieur:${s.profilId}` && s.issue !== 'retenu')
 )
 
-// Formulaire vidé à chaque ouverture, pour ne pas reprendre la saisie d'une fois précédente
+// Le formulaire est vidé à chaque ouverture, pour ne pas reprendre une saisie abandonnée.
 watch(ouverte, (valeur) => {
   if (valeur) {
     Object.assign(form, {
@@ -224,15 +227,15 @@ watch(ouverte, (valeur) => {
   }
 })
 
-// Signé ou Perdu choisi : date de clôture du jour (ou celle de la fiche) et, pour Signé, les champs de clôture
-// déjà enregistrés (opportunité rouverte). La saisie en cours n'est jamais écrasée.
+// Le choix de Signé ou de Perdu préremplit la clôture avec la fiche, sans jamais écraser la saisie en cours.
 watch(() => form.statut, (statut) => {
   if (statut !== 'signe' && statut !== 'perdu') return
+  // toISOString donne la date en UTC : le décalage horaire est retiré pour obtenir la date locale.
   const aujourdhui = new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 10)
   form.dateCloture ||= props.opportunite.dateCloture ?? aujourdhui
   if (statut !== 'signe') return
   const { preneurMembreId, preneurProfilExterieurId } = props.opportunite.codes
-  // Ancien preneur repris seulement s'il fait encore partie des preneurs possibles (pas désisté entre-temps)
+  // L'ancien preneur n'est repris que s'il est encore possible : il a pu se désister entre-temps.
   const { membres, profilsExterieurs } = props.opportunite.preneursPossibles
   const preneurPrecedent = membres.some(m => m.id === preneurMembreId)
     ? `membre:${preneurMembreId}`
@@ -244,7 +247,7 @@ watch(() => form.statut, (statut) => {
   form.nombreJours ??= props.opportunite.nombreJours
 })
 
-// Erreurs affichées sous les champs concernés, avant tout envoi
+// Vérifie les champs exigés par le statut choisi, et affiche chaque erreur sous son champ avant l'envoi.
 function valider(etat: typeof form): FormError[] {
   const erreurs: FormError[] = []
   if (!etat.statut) erreurs.push({ name: 'statut', message: 'Choisir un statut' })
@@ -265,15 +268,16 @@ function valider(etat: typeof form): FormError[] {
   return erreurs
 }
 
+// Montre l'attente sur le bouton pendant l'envoi.
 const enregistrement = ref(false)
 
-// Preneur au format de la route : un seul des deux identifiants
+// La route attend un seul des deux identifiants.
 function identifiantPreneur() {
   const [type, id] = (form.preneur ?? '').split(':')
   return type === 'membre' ? { preneurMembreId: id } : { preneurProfilExterieurId: id }
 }
 
-// N'envoie que les champs propres au statut choisi ; la page recharge la fiche (badge, champs, fil)
+// Seuls les champs du statut choisi sont envoyés : les autres peuvent contenir une saisie abandonnée.
 async function enregistrer() {
   enregistrement.value = true
   try {

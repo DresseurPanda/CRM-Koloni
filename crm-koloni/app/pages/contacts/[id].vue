@@ -1,3 +1,7 @@
+<!--
+  Fiche d'un contact client : ses informations sont modifiables sur la même page (EF-19).
+  Accès : tout membre connecté.
+-->
 <template>
   <UContainer class="py-8 max-w-2xl">
     <div class="mb-4">
@@ -135,17 +139,20 @@
 const route = useRoute()
 const toast = useToast()
 
-// Un contact introuvable (404) laisse `contact` vide : la page affiche « Contact introuvable »
+// Un contact introuvable (404) laisse `contact` vide : la page affiche « Contact introuvable ».
 const { data: contact, refresh } = await useFetch<Contact>(`/api/contacts/${route.params.id}`)
+// Charge les entreprises clientes de la liste déroulante.
 const { data: entreprises } = await useFetch<EntrepriseCliente[]>('/api/entreprises', { default: () => [] })
 
-// Choix qui retire l'entreprise du contact
+// Une liste déroulante n'accepte pas de valeur vide : « Aucune entreprise » a donc son propre code, envoyé en null.
 const AUCUNE_ENTREPRISE = 'aucune'
+// Propose « Aucune entreprise », puis les entreprises clientes.
 const entreprisesDisponibles = computed(() => [
   { label: 'Aucune entreprise', value: AUCUNE_ENTREPRISE },
   ...entreprises.value.map(e => ({ label: e.nom, value: e.id }))
 ])
 
+// Contient la saisie ; un champ facultatif vide y est un texte vide.
 const form = reactive({
   prenom: '',
   nom: '',
@@ -156,6 +163,7 @@ const form = reactive({
   lienLinkedin: ''
 })
 
+// La fiche est recopiée dans le formulaire au chargement, puis après chaque enregistrement.
 watch(contact, (val) => {
   if (val) {
     form.prenom = val.prenom
@@ -168,8 +176,10 @@ watch(contact, (val) => {
   }
 }, { immediate: true })
 
+// Montre l'attente sur le bouton pendant l'envoi.
 const enregistrement = ref(false)
 
+// Vérifie le nom et le moyen de contact, enregistre la fiche, puis la recharge.
 async function enregistrer() {
   if (!form.prenom.trim() || !form.nom.trim()) {
     toast.add({ title: 'Le prénom et le nom sont obligatoires.', color: 'error' })

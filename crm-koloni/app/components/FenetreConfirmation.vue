@@ -1,12 +1,14 @@
 <!--
-  FenetreConfirmation — fenêtre (UModal) qui demande de confirmer une action avant de la lancer
+  FenetreConfirmation : demande de confirmer une action, dans une fenêtre UModal.
+  Le composant ne lance pas l'action : il prévient la page, qui s'en charge.
   Props :
-    title        — titre de la fenêtre (ex. 'Confirmer le retrait')
-    description  — question posée (optionnel, ex. « Retirer Camille Démo de « Positionnements » ? »)
-    confirmLabel — texte du bouton de validation ; défaut : 'Confirmer'
-    color        — couleur du bouton de validation : NuxtUiColor, défaut 'error' (action à risque)
-  v-model:open — fenêtre ouverte ou fermée ; « Annuler », Échap ou un clic à côté la ferment
-  Émet : confirmer au clic sur le bouton de validation, puis la fenêtre se ferme
+    title        : titre de la fenêtre, par exemple « Confirmer le retrait ».
+    description  : question posée (facultatif).
+    confirmLabel : texte du bouton de validation, « Confirmer » par défaut.
+    color        : couleur du bouton de validation, 'error' par défaut car l'action est souvent à risque.
+  v-model:open : fenêtre ouverte ou fermée.
+  Événements :
+    confirmer : émis au clic sur le bouton de validation, juste avant la fermeture.
 -->
 <template>
   <UModal
@@ -32,7 +34,6 @@
 </template>
 
 <script lang="ts" setup>
-// Props détaillées dans l'en-tête ; par défaut : pas de description, bouton « Confirmer » rouge
 withDefaults(defineProps<{
   title: string
   description?: string
@@ -44,13 +45,11 @@ withDefaults(defineProps<{
   color: 'error'
 })
 
-// « confirmer » prévient la page que l'action est validée ; c'est elle qui la lance
 const emit = defineEmits<{ confirmer: [] }>()
 
-// Fenêtre ouverte ou fermée, liée à la page par v-model:open
 const ouverte = defineModel<boolean>('open', { default: false })
 
-// Clic sur le bouton de validation : prévient la page, puis ferme la fenêtre
+// Prévient la page que l'action est validée, puis ferme la fenêtre.
 function confirmer() {
   emit('confirmer')
   ouverte.value = false

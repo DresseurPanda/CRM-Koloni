@@ -1,3 +1,8 @@
+<!--
+  Liste des contacts clients, avec une recherche et un filtre par entreprise (EF-19).
+  Le filtre s'applique au clic sur « Valider » ; la recherche s'applique tout de suite.
+  Accès : tout membre connecté.
+-->
 <template>
   <UContainer class="py-6">
     <CarteTitree
@@ -65,8 +70,10 @@
 <script setup lang="ts">
 import type { TableColumn } from '@nuxt/ui'
 
+// Charge tous les contacts : la recherche et le filtre se font dans la page.
 const { data: contacts } = await useFetch<Contact[]>('/api/contacts', { default: () => [] })
 
+// Décrit les colonnes du tableau, de gauche à droite.
 const columns: TableColumn<Contact>[] = [
   { id: 'nomComplet', header: 'Nom et Prénom', accessorFn: c => `${c.prenom} ${c.nom}` },
   { accessorKey: 'entreprise', header: 'Entreprise' },
@@ -74,13 +81,16 @@ const columns: TableColumn<Contact>[] = [
   { id: 'details', header: 'Détails' }
 ]
 
+// Retient le texte de la recherche, appliqué à chaque frappe.
 const recherche = ref('')
+// Contient l'entreprise choisie ; elle ne passe dans entrepriseAppliquee qu'au clic sur « Valider ».
 const entreprise = ref<string>()
 const entrepriseAppliquee = ref<string>()
 
+// Liste les entreprises des contacts, triées et sans doublon, pour le filtre.
 const entreprises = computed(() => [...new Set(contacts.value.map(c => c.entreprise).filter(Boolean) as string[])].sort())
 
-// Les filtres ne s'appliquent qu'au clic sur « Valider »
+// La recherche s'applique à chaque frappe, le filtre seulement après un clic sur « Valider ».
 const contactsFiltres = computed(() => {
   const terme = recherche.value.trim().toLowerCase()
   return contacts.value.filter(c =>
@@ -89,10 +99,12 @@ const contactsFiltres = computed(() => {
   )
 })
 
+// Applique le filtre choisi.
 function valider() {
   entrepriseAppliquee.value = entreprise.value
 }
 
+// Vide la recherche et le filtre.
 function reinitialiser() {
   recherche.value = ''
   entreprise.value = undefined

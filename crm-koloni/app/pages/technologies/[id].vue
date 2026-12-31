@@ -1,11 +1,12 @@
 <!--
-  Fiche d'une technologie : son nom et sa famille (ETL, BI…), qui sert au filtre par domaine
+  Fiche d'une technologie : son nom et sa famille (ETL, BI…) sont modifiables (EF-19).
   On y arrive notamment après avoir créé la technologie depuis le formulaire d'une opportunité.
+  Accès : tout membre connecté.
 -->
 <template>
   <UContainer class="py-8 max-w-2xl">
     <div class="mb-4">
-      <!-- Pas de liste des technologies : on revient à la page d'où l'on vient -->
+      <!-- Il n'y a pas de liste des technologies : on revient à la page d'où l'on vient. -->
       <UButton
         label="Retour"
         icon="i-lucide-arrow-left"
@@ -88,20 +89,23 @@ const route = useRoute()
 const router = useRouter()
 const toast = useToast()
 
-// Une technologie introuvable (404) laisse `technologie` vide : la page affiche « Technologie introuvable »
+// Une technologie introuvable (404) laisse `technologie` vide : la page affiche « Technologie introuvable ».
 const { data: technologie, refresh } = await useFetch<TechnologieDetail>(`/api/technologies/${route.params.id}`)
+// Charge les familles de la liste déroulante.
 const { data: familles } = await useFetch<FamilleTechnologie[]>('/api/familles-technologie', { default: () => [] })
 
-// Choix qui retire la technologie de sa famille
+// Une liste déroulante n'accepte pas de valeur vide : « Aucune famille » a donc son propre code, envoyé en null.
 const AUCUNE_FAMILLE = 'aucune'
+// Propose « Aucune famille », puis les familles de technologies.
 const famillesDisponibles = computed(() => [
   { label: 'Aucune famille', value: AUCUNE_FAMILLE },
   ...familles.value.map(f => ({ label: f.nom, value: f.id }))
 ])
 
+// Contient la saisie, sans famille au départ.
 const form = reactive({ nom: '', familleId: AUCUNE_FAMILLE })
 
-// Recopie la fiche dans le formulaire à chaque lecture (chargement, puis après enregistrement)
+// La fiche est recopiée dans le formulaire au chargement, puis après chaque enregistrement.
 watch(technologie, (valeur) => {
   if (valeur) {
     form.nom = valeur.nom
@@ -109,8 +113,10 @@ watch(technologie, (valeur) => {
   }
 }, { immediate: true })
 
+// Montre l'attente sur le bouton pendant l'envoi.
 const enregistrement = ref(false)
 
+// Vérifie le nom, enregistre la fiche, puis la recharge.
 async function enregistrer() {
   if (!form.nom.trim()) {
     toast.add({ title: 'Le nom est obligatoire.', color: 'error' })

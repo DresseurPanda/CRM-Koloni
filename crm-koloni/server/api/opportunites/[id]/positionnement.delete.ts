@@ -1,4 +1,7 @@
-// Désistement du membre connecté : son positionnement passe à « retiré » (jamais supprimé), journalisé par le trigger trg_journal_positionnement
+// Désiste le membre connecté : son positionnement passe à « retiré », sans être supprimé (EF-15).
+// Le trigger trg_journal_positionnement journalise ce désistement.
+// Droits  : tout membre positionné ou présenté, pour lui-même.
+// Erreurs : 400 identifiant invalide, 401 non connecté, 404 membre non positionné, 409 membre retenu ou écarté.
 import * as z from 'zod'
 
 const params = z.object({
@@ -11,8 +14,7 @@ export default defineEventHandler(async (event) => {
 
   try {
     return await enTransaction(event, session.user.id, async (tx) => {
-      // Désistement possible tant que le membre est positionné ou présenté ;
-      // retenu ou écarté, la décision revient à l'apporteur ou au moteur
+      // Une fois le membre retenu ou écarté, la décision revient à l'apporteur ou au moteur.
       const [positionnement] = await tx<{ etat: string }[]>`
         SELECT etat
         FROM positionnement

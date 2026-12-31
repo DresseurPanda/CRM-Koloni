@@ -1,11 +1,12 @@
 <!--
-  FenetreSollicitation — fenêtre (UModal) qui enregistre la sollicitation d'un profil extérieur
-  Recherche parmi les profils extérieurs (nom, technologies ou ville), sans ceux déjà sollicités
-  sur l'opportunité, et lien vers la création d'un profil.
+  FenetreSollicitation : enregistre la sollicitation d'un profil extérieur, dans une fenêtre UModal (EF-20).
+  La recherche porte sur le nom, les technologies et la ville, sans les profils déjà sollicités.
+  Un lien permet de créer un profil dans un nouvel onglet.
   Props :
-    opportunite — fiche de l'opportunité (identifiant et sollicitations)
-  v-model:open — fenêtre ouverte ou fermée ; « Annuler », Échap ou un clic à côté la ferment
-  Émet : modifie une fois la sollicitation enregistrée, pour que la page recharge la fiche
+    opportunite : fiche de l'opportunité, dont on lit l'identifiant et les sollicitations.
+  v-model:open : fenêtre ouverte ou fermée.
+  Événements :
+    modifie : émis une fois la sollicitation enregistrée, pour que la page recharge la fiche.
 -->
 <template>
   <UModal
@@ -21,7 +22,7 @@
         class="space-y-4"
         @submit="solliciter"
       >
-        <!-- Liste rechargée quand on la déroule : un profil créé dans un autre onglet y apparaît -->
+        <!-- La liste est rechargée quand on la déroule : un profil créé dans un autre onglet y apparaît donc. -->
         <UFormField
           label="Profil extérieur"
           name="profilId"
@@ -59,7 +60,7 @@
         variant="outline"
         @click="ouverte = false"
       />
-      <!-- Bouton hors du formulaire (pied de la fenêtre) : relié à lui par l'attribut form -->
+      <!-- Le pied de la fenêtre est hors du formulaire : l'attribut form relie le bouton à celui-ci. -->
       <UButton
         type="submit"
         :form="idFormulaire"
@@ -80,15 +81,17 @@ const emit = defineEmits<{ modifie: [] }>()
 const ouverte = defineModel<boolean>('open', { default: false })
 
 const toast = useToast()
+// Relie le bouton du pied de la fenêtre au formulaire, placé dans le corps.
 const idFormulaire = useId()
 
+// Les profils sont chargés à chaque ouverture de la liste déroulante, et non avec la page.
 const { data: profils, pending: chargement, execute: chargerProfils } = useFetch<ProfilExterieurListe[]>('/api/profils-exterieurs', {
   default: () => [],
   immediate: false,
   server: false
 })
 
-// Profils pas encore sollicités : nom en libellé, technologies et ville en description (cherchées aussi)
+// Propose les profils pas encore sollicités ; la recherche porte aussi sur les technologies et la ville.
 const profilsProposes = computed(() => {
   const sollicites = new Set(props.opportunite.sollicitations.map(s => s.profilId))
   return profils.value
@@ -100,19 +103,23 @@ const profilsProposes = computed(() => {
     }))
 })
 
+// Contient le profil choisi dans la liste.
 const form = reactive<{ profilId?: string }>({ profilId: undefined })
 
-// À chaque ouverture : choix vidé
+// À chaque ouverture, le choix est vidé.
 watch(ouverte, (valeur) => {
   if (valeur) form.profilId = undefined
 })
 
+// Vérifie qu'un profil est choisi avant l'envoi.
 function valider(etat: typeof form): FormError[] {
   return etat.profilId ? [] : [{ name: 'profilId', message: 'Choisir un profil' }]
 }
 
+// Montre l'attente sur le bouton pendant l'envoi.
 const enregistrement = ref(false)
 
+// Enregistre la sollicitation, puis prévient la page, qui recharge la fiche.
 async function solliciter() {
   enregistrement.value = true
   try {

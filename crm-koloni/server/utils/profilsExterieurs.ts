@@ -1,9 +1,7 @@
 /**
- * Validation et écritures partagées par les routes des profils extérieurs
+ * Ce fichier regroupe la validation et les écritures partagées par les routes des profils extérieurs.
  *
- * Les règles suivent la table profil_exterieur : prénom, nom et moyen de contact obligatoires,
- * niveau parmi les codes de LIBELLES_NIVEAU, lien LinkedIn au format de chk_profil_ext_linkedin.
- * Un champ facultatif vide devient NULL.
+ * Les règles suivent celles de la table profil_exterieur. Un champ facultatif vide devient NULL.
  */
 
 import * as z from 'zod'
@@ -27,22 +25,22 @@ export const champsProfilExterieur = z.object({
   experiencesCles: texteFacultatif(5000),
   ville: texteFacultatif(100),
   disponibilite: texteFacultatif(100),
-  // NUMERIC(8,2) en base
+  // Le maximum est celui de la colonne, de type NUMERIC(8,2).
   tjm: z.number().nonnegative().max(999999.99).nullish(),
-  // Noms des technologies : une technologie inconnue est créée, comme dans le formulaire d'opportunité
+  // On envoie des noms et non des identifiants, car une technologie inconnue est créée.
   technologies: z.array(z.string().trim().min(1).max(100)).max(30)
 })
 
 /**
- * Rattache des technologies à un profil, en créant celles qui n'existent pas encore
+ * Rattache des technologies à un profil, en créant celles qui n'existent pas encore.
  * Renvoie les technologies créées, pour que la page propose de les compléter.
- * (xmax, colonne système de PostgreSQL, vaut 0 sur une ligne tout juste insérée)
  */
 export const ajouterTechnologiesProfil = async (tx: postgres.TransactionSql, profilId: string, noms: string[]) => {
   const creees: ObjetCree[] = []
   const uniques = [...new Map(noms.map(nom => [nom.toLocaleLowerCase('fr'), nom])).values()]
 
   for (const nom of uniques) {
+    // xmax est une colonne système de PostgreSQL : elle vaut 0 sur une ligne tout juste insérée.
     const [technologie] = await tx<{ id: string, nom: string, est_nouvelle: boolean }[]>`
       INSERT INTO technologie (nom) VALUES (${nom})
       ON CONFLICT (lower(btrim(nom))) DO UPDATE SET nom = technologie.nom

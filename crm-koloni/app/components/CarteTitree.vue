@@ -1,10 +1,11 @@
 <!--
-  CarteTitree — carte UCard avec un en-tête standard (icône + titre)
+  CarteTitree : affiche une carte UCard avec un en-tête standard (icône et titre).
   Props :
-    icon  — nom de l'icône Iconify (ex. 'i-lucide-users')
-    title — titre affiché dans l'en-tête
-  Slot par défaut : contenu de la carte
-  Slot actions (optionnel) : boutons alignés à droite de l'en-tête
+    icon  : nom de l'icône Iconify, par exemple 'i-lucide-users'.
+    title : titre affiché dans l'en-tête.
+  Slots :
+    default : contenu de la carte.
+    actions : boutons alignés à droite de l'en-tête (facultatif).
 -->
 <template>
   <UCard>

@@ -1,4 +1,6 @@
-// Liste des entreprises clientes par ordre alphabétique (choix de l'entreprise d'un contact)
+// Renvoie la liste des entreprises clientes, pour choisir celle d'un contact (EF-19).
+// Droits  : tout membre connecté.
+// Erreurs : 401 non connecté.
 export default defineEventHandler(async (event) => {
   await exigerSession(event)
   const sql = useDb(event)

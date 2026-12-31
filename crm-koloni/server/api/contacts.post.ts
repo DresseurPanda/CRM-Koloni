@@ -1,4 +1,6 @@
-// Création d'un contact côté client (ouverte à tout membre connecté)
+// Crée un contact côté client, avec au moins un moyen de le joindre (EF-19).
+// Droits  : tout membre connecté.
+// Erreurs : 400 donnée invalide ou entreprise introuvable, 401 non connecté, 409 lien LinkedIn déjà utilisé.
 export default defineEventHandler(async (event) => {
   const session = await exigerSession(event)
   const contact = await lireCorps(event, champsContact)

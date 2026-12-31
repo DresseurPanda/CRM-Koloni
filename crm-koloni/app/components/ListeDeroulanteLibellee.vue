@@ -1,11 +1,11 @@
 <!--
-  ListeDeroulanteLibellee — liste déroulante (USelect) précédée d'un libellé
+  ListeDeroulanteLibellee : affiche une liste déroulante USelect précédée d'un libellé.
   Sa largeur s'adapte à l'option la plus longue, placeholder compris.
   Props :
-    label       — libellé affiché au-dessus de la liste
-    items       — options : chaînes, ou objets { label, value }
-    placeholder — texte affiché quand rien n'est sélectionné (optionnel)
-  v-model — valeur sélectionnée
+    label       : libellé affiché au-dessus de la liste.
+    items       : options, sous forme de chaînes ou d'objets { label, value }.
+    placeholder : texte affiché quand rien n'est sélectionné (facultatif).
+  v-model : valeur sélectionnée.
 -->
 <template>
   <UFormField
@@ -13,10 +13,10 @@
     class="min-w-0 max-w-full"
     :ui="{ label: 'whitespace-nowrap' }"
   >
-    <!-- Grille 1×1 : le gabarit invisible et le USelect occupent la même cellule,
-         qui prend donc la largeur de l'option la plus longue -->
+    <!-- Le gabarit invisible et le USelect occupent la même cellule de la grille,
+         qui prend donc la largeur de l'option la plus longue. -->
     <div class="grid">
-      <!-- pl-3 pr-10 : mêmes marges que le USelect (dont la place de la flèche) -->
+      <!-- pl-3 et pr-10 reprennent les marges du USelect, dont la place de la flèche. -->
       <span
         aria-hidden="true"
         class="invisible col-start-1 row-start-1 sm:whitespace-nowrap text-sm pl-3 pr-10"
@@ -40,7 +40,7 @@ const props = defineProps<{
 
 const modelValue = defineModel<string>()
 
-// Libellé le plus long parmi les options et le placeholder : sert de gabarit au span invisible
+// Ce libellé sert de gabarit au span invisible, qui fixe la largeur de la liste.
 const longestLabel = computed(() => {
   const labels = props.items.map(item => typeof item === 'string' ? item : item.label)
   if (props.placeholder) labels.push(props.placeholder)

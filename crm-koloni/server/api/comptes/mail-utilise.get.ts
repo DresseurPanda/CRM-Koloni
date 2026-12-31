@@ -1,5 +1,7 @@
-// Indique si une adresse mail est déjà celle d'un compte, quelle que soit la casse.
-// Paramètre facultatif « sauf » : identifiant du membre en cours de modification, dont le mail ne compte pas.
+// Indique si une adresse mail est déjà celle d'un compte, quelle que soit la casse (EF-02).
+// Le paramètre facultatif « sauf » désigne le membre en cours de modification, dont le mail ne compte pas.
+// Droits  : administrateur.
+// Erreurs : 400 paramètre invalide, 401 non connecté, 403 droit insuffisant.
 import * as z from 'zod'
 
 const filtres = z.object({

@@ -1,3 +1,7 @@
+// Publie une opportunité, même incomplète, au statut Signal (EF-04, EF-10).
+// Le client final et les technologies inconnus sont créés au passage.
+// Droits  : tout membre connecté.
+// Erreurs : 400 donnée invalide, apporteur ou moteur inactif, 401 non connecté.
 import type { ObjetCree } from '#shared/types/referentiels'
 import { schemaOpportunite } from '~~/server/utils/schemaOpportunite'
 
@@ -22,11 +26,10 @@ export default defineEventHandler(async (event) => {
     }
   }
 
-  // Entreprise ou technologie créée par cette opportunité : renvoyée pour que la page propose de la compléter
-  // (xmax, colonne système de PostgreSQL, vaut 0 sur une ligne tout juste insérée, et non retrouvée par ON CONFLICT)
+  // Les entreprises et technologies créées au passage sont renvoyées, pour que la page propose de les compléter.
+  // On les reconnaît à xmax, une colonne système de PostgreSQL qui vaut 0 sur une ligne tout juste insérée.
   const objetsCrees: { entreprises: ObjetCree[], technologies: ObjetCree[] } = { entreprises: [], technologies: [] }
 
-  // enTransaction transmet l'auteur à la base
   const identifiant = await enTransaction(event, session.user.id, async (transaction) => {
     let clientId: string | null = null
     if (body.clientFinal) {

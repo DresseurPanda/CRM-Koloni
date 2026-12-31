@@ -1,4 +1,7 @@
-// Liste des consultants unifiée : membres et profils extérieurs non encore membres.
+// Renvoie la liste unique des consultants : les membres et les profils extérieurs (EF-21).
+// Un profil extérieur devenu membre n'apparaît qu'une fois, comme membre.
+// Droits  : tout membre connecté.
+// Erreurs : 401 non connecté.
 interface LigneConsultant {
   origine: 'membre' | 'exterieur'
   id: string

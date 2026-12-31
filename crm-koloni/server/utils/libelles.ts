@@ -1,8 +1,8 @@
 /**
- * Libellés d'affichage des valeurs stockées en base (codes sans accent) et mise en forme des lignes
+ * Ce fichier traduit les codes stockés en base (sans accent) en libellés affichables.
  *
  * Les listes des opportunités (statuts, modes, niveaux…) viennent de shared/utils/opportunites.ts,
- * partagé avec l'application ; seuls les types d'action du journal, affichés par le serveur, sont ici.
+ * partagé avec l'application ; seuls les types d'action du journal, traduits par le serveur, sont ici.
  */
 
 import {
@@ -28,11 +28,11 @@ const TYPES_ACTION: Record<string, string> = {
   entreprise_cree_modifiee: 'Entreprise cliente'
 }
 
-// Libellé d'un code d'une liste ; undefined si la colonne est vide
+/** Traduit le code d'une colonne facultative ; renvoie undefined si elle est vide. */
 const libelle = (libelles: Record<string, string>) => (code: string | null) =>
   (code ? libelles[code] : undefined)
 
-// Libellé d'un code d'une colonne obligatoire (toujours renseignée)
+/** Traduit le code d'une colonne obligatoire, donc toujours renseignée. */
 const libelleObligatoire = (libelles: Record<string, string>) => (code: string) => libelles[code]!
 
 export const libelleStatut = libelleObligatoire(LIBELLES_STATUT)
@@ -47,5 +47,5 @@ export const libelleEtatPositionnement = libelleObligatoire(LIBELLES_ETAT_POSITI
 export const libelleIssueSollicitation = libelle(LIBELLES_ISSUE_SOLLICITATION)
 export const libelleTypeAction = (code: string) => TYPES_ACTION[code] ?? code
 
-// Les colonnes vides arrivent en null ; les types du front attendent des champs absents (undefined)
+/** Remplace null par undefined : une colonne vide devient un champ absent de la réponse. */
 export const nullEnUndefined = (valeur: string | null) => valeur ?? undefined

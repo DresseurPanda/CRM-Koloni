@@ -1,3 +1,8 @@
+<!--
+  Liste des opportunités, de la plus récente à la plus ancienne, avec recherche, filtres et pagination (EF-06).
+  Les filtres s'appliquent au clic sur « Valider » ; la recherche s'applique tout de suite.
+  Accès : tout membre connecté.
+-->
 <template>
   <UContainer class="py-6">
     <CarteTitree
@@ -68,9 +73,10 @@
 </template>
 
 <script setup lang="ts">
+// Fixe le nombre d'opportunités affichées par page.
 const ITEMS_PAR_PAGE = 20
 
-// Filtres de la liste — chaque filtre extrait les valeurs d'une opportunité
+// « valeurs » renvoie une liste, pour accepter un champ à plusieurs valeurs comme les technologies.
 const FILTRES = [
   { cle: 'clientFinal', label: 'Client', valeurs: (o: Opportunite) => [o.clientFinal] },
   { cle: 'ville', label: 'Ville', valeurs: (o: Opportunite) => [o.ville] },
@@ -80,22 +86,27 @@ const FILTRES = [
 
 type Filtres = Partial<Record<typeof FILTRES[number]['cle'] | 'dateSignal', string>>
 
-// Opportunités lues en base de donnée, de la plus récente à la plus ancienne
+// Charge toutes les opportunités, de la plus récente à la plus ancienne.
 const { data: opportunites } = await useFetch<Opportunite[]>('/api/opportunites', { default: () => [] })
 
+// Construit les pastilles de chaque ligne du tableau.
 const { getOpportuniteBadges } = useOpportuniteBadges(opportunites)
 
+// Retient le texte de la recherche, appliqué à chaque frappe.
 const recherche = ref('')
+// Retient la page affichée, à partir de 1.
 const page = ref(1)
 
-// Les filtres ne s'appliquent qu'au clic sur « Valider »
+// Contient les filtres choisis ; ils ne passent dans filtresAppliques qu'au clic sur « Valider ».
 const filtres = reactive<Filtres>({})
 const filtresAppliques = ref<Filtres>({})
 
+// Liste les valeurs présentes dans les opportunités, triées et sans doublon, pour un filtre.
 function valeursUniques(get: (o: Opportunite) => (string | undefined)[]) {
   return [...new Set(opportunites.value.flatMap(get).filter(Boolean) as string[])].sort()
 }
 
+// La recherche s'applique à chaque frappe, les filtres seulement après un clic sur « Valider ».
 const opportunitesFiltrees = computed(() => {
   const terme = recherche.value.trim().toLowerCase()
   const actifs = filtresAppliques.value
@@ -106,15 +117,18 @@ const opportunitesFiltrees = computed(() => {
   )
 })
 
+// Garde seulement les opportunités de la page affichée.
 const opportunitesPage = computed(() =>
   opportunitesFiltrees.value.slice((page.value - 1) * ITEMS_PAR_PAGE, page.value * ITEMS_PAR_PAGE)
 )
 
+// Applique les filtres choisis et revient à la première page.
 function valider() {
   filtresAppliques.value = { ...filtres }
   page.value = 1
 }
 
+// Vide la recherche et tous les filtres.
 function reinitialiser() {
   for (const cle of Object.keys(filtres) as (keyof Filtres)[]) filtres[cle] = undefined
   recherche.value = ''

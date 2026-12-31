@@ -1,7 +1,6 @@
 /**
- * Accès à la base PostgreSQL
+ * Ce fichier donne accès à la base PostgreSQL.
  *
- * Le pool de connexions est créé au premier appel, puis réutilisé par toutes les routes.
  * Les paramètres viennent de runtimeConfig.database (variables NUXT_DATABASE_*).
  */
 
@@ -10,6 +9,7 @@ import postgres from 'postgres'
 
 let sql: postgres.Sql | undefined
 
+/** Renvoie le pool de connexions, créé au premier appel puis réutilisé par toutes les routes. */
 export const useDb = (event: H3Event) => {
   if (!sql) {
     const { host, port, name, user, password } = useRuntimeConfig(event).database
@@ -28,11 +28,11 @@ export const useDb = (event: H3Event) => {
 }
 
 /**
- * Exécute une écriture dans une transaction dont l'auteur est le membre connecté
+ * Exécute une écriture dans une transaction dont l'auteur est le membre connecté.
  *
- * Les triggers de la base lisent l'auteur dans app.current_membre_id pour remplir le journal et
- * refusent l'écriture s'il manque. `set_config(..., true)` le limite à la transaction : jamais
- * de SET de session avec un pool, l'identifiant d'un membre passerait à la requête suivante.
+ * Les triggers de la base lisent l'auteur dans app.current_membre_id pour remplir le journal.
+ * `set_config(..., true)` limite cette valeur à la transaction : avec un SET de session,
+ * l'identifiant d'un membre passerait à la requête suivante du pool.
  */
 export const enTransaction = <T>(event: H3Event, membreId: string, action: (tx: postgres.TransactionSql) => Promise<T>) =>
   useDb(event).begin(async (tx) => {

@@ -1,4 +1,6 @@
-// Vérifie que le serveur Nuxt joint la base de données
+// Vérifie que le serveur Nuxt joint la base de données, et renvoie la version de PostgreSQL.
+// Droits  : tout le monde, sans connexion.
+// Erreurs : 503 base de données injoignable.
 export default defineEventHandler(async (event) => {
   const sql = useDb(event)
 

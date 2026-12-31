@@ -1,6 +1,6 @@
 <!--
-  Fiche d'un profil extérieur : sa fiche technique, modifiable par tout membre, puis ses sollicitations
-  (une par opportunité : qui l'a sollicité, quand, et avec quelle issue).
+  Fiche d'un profil extérieur : ses informations, modifiables, puis ses sollicitations par opportunité (EF-20).
+  Accès : tout membre connecté.
 -->
 <template>
   <UContainer class="py-8 max-w-2xl">
@@ -25,7 +25,7 @@
       </header>
 
       <div class="space-y-5">
-        <!-- Après un enregistrement, la clé change : le formulaire est recréé avec les valeurs relues en base -->
+        <!-- Après un enregistrement, la clé change : le formulaire est recréé avec les valeurs relues en base. -->
         <FormulaireProfilExterieur
           :key="version"
           :profil-id="profil.id"
@@ -88,11 +88,13 @@
 
 <script setup lang="ts">
 const route = useRoute()
+// Lit l'identifiant du profil dans l'adresse.
 const id = String(route.params.id)
 
+// Charge la fiche, relue après chaque enregistrement.
 const { data: profil, refresh } = await useFetch<ProfilExterieurDetail>(`/api/profils-exterieurs/${id}`)
 
-// Valeurs du formulaire : les champs facultatifs absents de la fiche deviennent des textes vides
+// Les champs de texte absents de la fiche deviennent des textes vides, attendus par le formulaire.
 const valeursInitiales = computed<ChampsProfilExterieur | undefined>(() => profil.value && {
   prenom: profil.value.prenom,
   nom: profil.value.nom,
@@ -106,8 +108,10 @@ const valeursInitiales = computed<ChampsProfilExterieur | undefined>(() => profi
   technologies: profil.value.technologies
 })
 
+// Sert de clé au formulaire : la changer le recrée avec les valeurs relues.
 const version = ref(0)
 
+// Relit la fiche en base, puis change la clé du formulaire pour le recréer.
 async function recharger() {
   await refresh()
   version.value++

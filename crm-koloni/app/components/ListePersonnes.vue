@@ -1,19 +1,20 @@
 <!--
-  ListePersonnes — groupe de personnes affichées en puces, avec retrait individuel optionnel
-  Ne s'affiche pas si la liste est vide.
-  Le composant ne supprime rien : il émet « retirer » et la page décide quoi faire,
-  en général changer un état (ex. positionnement → « Retiré ») pour garder l'historique.
+  ListePersonnes : affiche un groupe de personnes en puces, que l'on peut retirer une par une.
+  Rien n'est affiché si la liste est vide.
+  Le composant ne supprime rien : la page décide quoi faire d'un retrait,
+  en général changer un état (un positionnement passe à « Retiré ») pour garder l'historique.
   Props :
-    personnes          — personnes à afficher
-    label              — titre du groupe (suivi du nombre total de personnes, catégories masquées comprises)
-    color              — couleur du compteur, et des puces hors catégorie : NuxtUiColor, défaut 'primary'
-    display            — texte de chaque puce : 'nomComplet' (défaut) ou 'mail'
-    retirable          — affiche la croix : booléen pour toutes les puces, ou fonction par personne
-                         (ex. selon les droits de l'utilisateur) ; défaut : false
-    categories         — catégories possibles, chacune avec sa couleur (optionnel) : les puces sont alors
-                         regroupées selon personne.categorie, avec une case à cocher par catégorie pour l'afficher ou non
-    categoriesMasquees — labels des catégories décochées au départ (ex. ['Retiré'])
-  Émet : retirer(personne) au clic sur la croix d'une puce, après confirmation dans une fenêtre
+    personnes          : personnes à afficher.
+    label              : titre du groupe, suivi du nombre total de personnes, catégories masquées comprises.
+    color              : couleur du compteur et des puces hors catégorie, 'primary' par défaut.
+    display            : texte de chaque puce, 'nomComplet' (par défaut) ou 'mail'.
+    retirable          : affiche la croix, avec un booléen pour toutes les puces ou une fonction par personne ;
+                         false par défaut.
+    categories         : catégories possibles, chacune avec sa couleur (facultatif). Les puces sont alors regroupées
+                         selon personne.categorie, et une case à cocher par catégorie permet de l'afficher ou non.
+    categoriesMasquees : labels des catégories décochées au départ, par exemple ['Retiré'].
+  Événements :
+    retirer(personne) : émis après confirmation, quand on clique sur la croix d'une puce.
 -->
 <template>
   <section
@@ -32,7 +33,7 @@
           variant="soft"
         />
       </div>
-      <!-- Une case par catégorie, de la couleur de ses puces : cochée = groupe affiché -->
+      <!-- Chaque catégorie a sa case, de la couleur de ses puces : cochée, son groupe est affiché. -->
       <UCheckbox
         v-for="categorie in categories"
         :key="categorie.label"
@@ -43,7 +44,7 @@
       />
     </header>
 
-    <!-- Un bloc par groupe de puces (voir groupes) : le titre de la catégorie, puis ses puces -->
+    <!-- Chaque groupe affiche le titre de sa catégorie, puis ses puces. -->
     <div
       v-for="groupe in groupes"
       :key="groupe.titre ?? ''"
@@ -56,8 +57,7 @@
         {{ groupe.titre }}
       </p>
       <ul class="flex flex-wrap gap-2">
-        <!-- Une puce par personne : un UBadge de la couleur du groupe, avec son libellé,
-             puis la croix si elle est retirable -->
+        <!-- Chaque personne a sa puce, suivie d'une croix si elle est retirable. -->
         <li
           v-for="personne in groupe.personnes"
           :key="personne.id"
@@ -69,7 +69,7 @@
             class="max-w-full gap-1.5 rounded-full px-3"
           >
             <span class="truncate">{{ libellePuce(personne) }}</span>
-            <!-- Survol de la croix : fond de la couleur du texte de la puce, quelle que soit la couleur -->
+            <!-- bg-current reprend la couleur du texte : le survol convient donc à toutes les couleurs de puce. -->
             <button
               v-if="estRetirable(personne)"
               type="button"
@@ -87,7 +87,7 @@
       </ul>
     </div>
 
-    <!-- Confirmation du retrait : la croix ouvre cette fenêtre, « retirer » n'est émis qu'après validation -->
+    <!-- La croix ouvre cette fenêtre : « retirer » n'est émis qu'après validation. -->
     <FenetreConfirmation
       v-model:open="confirmationOuverte"
       title="Confirmer le retrait"
@@ -99,8 +99,6 @@
 </template>
 
 <script lang="ts" setup>
-// Props détaillées dans l'en-tête ; par défaut : couleur primary, nom complet affiché,
-// pas de croix, pas de catégories, aucune catégorie masquée
 const props = withDefaults(defineProps<{
   personnes: PersonneListee[]
   label: string
@@ -117,13 +115,12 @@ const props = withDefaults(defineProps<{
   categoriesMasquees: () => []
 })
 
-// « retirer » transmet la personne à la page, qui change son état (le composant ne supprime rien)
 const emit = defineEmits<{ retirer: [personne: PersonneListee] }>()
 
-// Personne dont le retrait attend confirmation ; null = fenêtre de confirmation fermée
+// La fenêtre de confirmation est ouverte tant qu'une personne est retenue ici ; la fermer annule le retrait.
 const personneARetirer = ref<PersonneListee | null>(null)
 
-// Ouverture de la fenêtre, déduite de personneARetirer ; la fermer (Échap, clic à côté) annule le retrait
+// Ouvre la fenêtre dès qu'une personne est à retirer, et l'oublie quand on ferme (Échap, clic à côté).
 const confirmationOuverte = computed({
   get: () => personneARetirer.value !== null,
   set: (ouverte) => {
@@ -131,29 +128,28 @@ const confirmationOuverte = computed({
   }
 })
 
-// Retrait validé dans la fenêtre : envoie l'événement à la page, puis oublie la personne
+// Transmet à la page la personne à retirer, puis l'oublie.
 function confirmerRetrait() {
   if (personneARetirer.value) emit('retirer', personneARetirer.value)
   personneARetirer.value = null
 }
 
-// Labels des catégories décochées par l'utilisateur (initialisés depuis la prop)
+// Retient les labels des catégories décochées ; la prop categoriesMasquees donne ceux du départ.
 const masquees = ref<string[]>([...props.categoriesMasquees])
 
-// Coche ou décoche une catégorie : l'ajoute aux masquées si elle était affichée, l'en retire sinon
+// Affiche une catégorie si elle était masquée, la masque sinon.
 function basculer(categorie: string) {
   masquees.value = masquees.value.includes(categorie)
     ? masquees.value.filter(c => c !== categorie)
     : [...masquees.value, categorie]
 }
 
-// Personnes d'une catégorie : sert au compteur de sa case à cocher et au contenu de son groupe
+// Renvoie les personnes d'une catégorie, pour le compteur de sa case et le contenu de son groupe.
 function personnesDe(categorie: string): PersonneListee[] {
   return props.personnes.filter(p => p.categorie === categorie)
 }
 
-// Groupes de puces affichés : un seul groupe sans titre si aucune catégorie n'est fournie,
-// sinon un groupe par catégorie cochée et non vide, avec la couleur de la catégorie
+// Sans catégorie, toutes les puces forment un seul groupe sans titre.
 const groupes = computed<{ titre?: string, couleur: NuxtUiColor, personnes: PersonneListee[] }[]>(() => {
   if (!props.categories) return [{ couleur: props.color, personnes: props.personnes }]
   return props.categories
@@ -162,13 +158,12 @@ const groupes = computed<{ titre?: string, couleur: NuxtUiColor, personnes: Pers
     .filter(g => g.personnes.length > 0)
 })
 
-// Affiche-t-on la croix sur cette puce ? retirable vaut soit un booléen (même réponse pour toutes
-// les puces), soit une fonction qui décide pour chaque personne (ex. selon les droits)
+// Indique si la puce a une croix : retirable vaut pour toutes les puces, ou décide pour chaque personne.
 function estRetirable(personne: PersonneListee): boolean {
   return typeof props.retirable === 'function' ? props.retirable(personne) : props.retirable
 }
 
-// Texte de la puce selon la prop display : le mail, ou le prénom suivi du nom
+// Renvoie le texte de la puce : le mail, ou le prénom suivi du nom.
 function libellePuce(personne: PersonneListee): string {
   return props.display === 'mail' ? personne.mail : `${personne.prenom} ${personne.nom}`
 }

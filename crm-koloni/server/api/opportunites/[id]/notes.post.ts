@@ -1,4 +1,7 @@
-// Ajout d'une note sur une opportunité par le membre connecté, journalisé par le trigger trg_journal_note
+// Ajoute une note signée par le membre connecté sur une opportunité (EF-17).
+// Le trigger trg_journal_note journalise cet ajout.
+// Droits  : tout membre connecté.
+// Erreurs : 400 donnée invalide, 401 non connecté, 404 opportunité introuvable.
 import * as z from 'zod'
 
 const params = z.object({

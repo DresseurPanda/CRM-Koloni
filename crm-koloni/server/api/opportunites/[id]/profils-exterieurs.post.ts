@@ -1,5 +1,8 @@
-// Sollicitation d'un profil extérieur pour une opportunité, par son moteur ou un administrateur
-// Le membre connecté est celui qui sollicite, à la date du jour ; l'issue reste vide tant que la sollicitation est en cours.
+// Enregistre la sollicitation d'un profil extérieur par le membre connecté, à la date du jour (EF-20).
+// La date d'ouverture à l'extérieur n'est pas contrôlée ici : elle est seulement affichée sur la fiche.
+// Droits  : moteur ou administrateur.
+// Erreurs : 400 donnée invalide ou profil introuvable, 401 non connecté, 403 droit insuffisant,
+//           404 opportunité introuvable, 409 profil déjà sollicité.
 import * as z from 'zod'
 
 const params = z.object({

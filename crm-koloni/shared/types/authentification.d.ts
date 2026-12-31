@@ -1,3 +1,7 @@
+/**
+ * Ce fichier décrit à nuxt-auth-utils le contenu de la session d'un membre.
+ */
+
 import type { Role } from './utilisateur'
 
 declare module '#auth-utils' {

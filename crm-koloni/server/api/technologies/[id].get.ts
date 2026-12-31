@@ -1,4 +1,6 @@
-// Fiche d'une technologie, pour la rattacher à sa famille (ouverte à tout membre connecté)
+// Renvoie la fiche d'une technologie, pour la rattacher à sa famille (EF-19).
+// Droits  : tout membre connecté.
+// Erreurs : 400 identifiant invalide, 401 non connecté, 404 technologie introuvable.
 import * as z from 'zod'
 import type { TechnologieDetail } from '#shared/types/referentiels'
 

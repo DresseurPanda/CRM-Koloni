@@ -1,11 +1,12 @@
 <!--
-  FenetreAjoutContact — fenêtre (UModal) qui rattache un contact existant à une opportunité
-  Recherche parmi les contacts (nom, poste ou entreprise), sans ceux déjà rattachés,
-  et lien vers la création d'un contact qui ramène ensuite sur la fiche.
+  FenetreAjoutContact : rattache un contact existant à une opportunité, dans une fenêtre UModal (EF-19).
+  La recherche porte sur le nom, le poste et l'entreprise, sans les contacts déjà rattachés.
+  Un lien permet de créer un contact, puis ramène sur la fiche.
   Props :
-    opportunite — fiche de l'opportunité (identifiant et contacts déjà rattachés)
-  v-model:open — fenêtre ouverte ou fermée ; « Annuler », Échap ou un clic à côté la ferment
-  Émet : modifie une fois le contact rattaché, pour que la page recharge la fiche
+    opportunite : fiche de l'opportunité, dont on lit l'identifiant et les contacts.
+  v-model:open : fenêtre ouverte ou fermée.
+  Événements :
+    modifie : émis une fois le contact rattaché, pour que la page recharge la fiche.
 -->
 <template>
   <UModal
@@ -56,7 +57,7 @@
         variant="outline"
         @click="ouverte = false"
       />
-      <!-- Bouton hors du formulaire (pied de la fenêtre) : relié à lui par l'attribut form -->
+      <!-- Le pied de la fenêtre est hors du formulaire : l'attribut form relie le bouton à celui-ci. -->
       <UButton
         type="submit"
         :form="idFormulaire"
@@ -77,16 +78,17 @@ const emit = defineEmits<{ modifie: [] }>()
 const ouverte = defineModel<boolean>('open', { default: false })
 
 const toast = useToast()
+// Relie le bouton du pied de la fenêtre au formulaire, placé dans le corps.
 const idFormulaire = useId()
 
-// Contacts chargés à l'ouverture seulement, pour inclure ceux créés depuis l'affichage de la fiche
+// Les contacts sont chargés à chaque ouverture, pour inclure ceux créés depuis l'affichage de la fiche.
 const { data: contacts, pending: chargement, execute: chargerContacts } = useFetch<Contact[]>('/api/contacts', {
   default: () => [],
   immediate: false,
   server: false
 })
 
-// Contacts pas encore rattachés : nom en libellé, poste et entreprise en description (cherchés aussi)
+// Propose les contacts pas encore rattachés ; la recherche porte aussi sur le poste et l'entreprise.
 const contactsProposes = computed(() => {
   const rattaches = new Set(props.opportunite.contacts.map(c => c.id))
   return contacts.value
@@ -98,22 +100,25 @@ const contactsProposes = computed(() => {
     }))
 })
 
+// Contient le contact choisi dans la liste.
 const form = reactive<{ contactId?: string }>({ contactId: undefined })
 
-// À chaque ouverture : choix vidé et liste rechargée
+// À chaque ouverture, le choix est vidé et la liste est rechargée.
 watch(ouverte, (valeur) => {
   if (!valeur) return
   form.contactId = undefined
   chargerContacts()
 })
 
+// Vérifie qu'un contact est choisi avant l'envoi.
 function valider(etat: typeof form): FormError[] {
   return etat.contactId ? [] : [{ name: 'contactId', message: 'Choisir un contact' }]
 }
 
+// Montre l'attente sur le bouton pendant l'envoi.
 const enregistrement = ref(false)
 
-// Rattachement enregistré : la page recharge la fiche (carte des contacts et fil)
+// Rattache le contact choisi, puis prévient la page, qui recharge la fiche.
 async function rattacher() {
   enregistrement.value = true
   try {

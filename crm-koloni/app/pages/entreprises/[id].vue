@@ -1,11 +1,12 @@
 <!--
-  Fiche d'une entreprise cliente : nom, secteur, taille et ville, modifiables par tout membre
+  Fiche d'une entreprise cliente : son nom, son secteur, sa taille et sa ville sont modifiables (EF-19).
   On y arrive notamment après avoir créé l'entreprise depuis le formulaire d'une opportunité.
+  Accès : tout membre connecté.
 -->
 <template>
   <UContainer class="py-8 max-w-2xl">
     <div class="mb-4">
-      <!-- Pas de liste des entreprises : on revient à la page d'où l'on vient -->
+      <!-- Il n'y a pas de liste des entreprises : on revient à la page d'où l'on vient. -->
       <UButton
         label="Retour"
         icon="i-lucide-arrow-left"
@@ -109,12 +110,13 @@ const route = useRoute()
 const router = useRouter()
 const toast = useToast()
 
-// Une entreprise introuvable (404) laisse `entreprise` vide : la page affiche « Entreprise introuvable »
+// Une entreprise introuvable (404) laisse `entreprise` vide : la page affiche « Entreprise introuvable ».
 const { data: entreprise, refresh } = await useFetch<EntrepriseDetail>(`/api/entreprises/${route.params.id}`)
 
+// Contient la saisie ; un champ facultatif vide y est un texte vide.
 const form = reactive({ nom: '', secteur: '', taille: '', ville: '' })
 
-// Recopie la fiche dans le formulaire à chaque lecture (chargement, puis après enregistrement)
+// La fiche est recopiée dans le formulaire au chargement, puis après chaque enregistrement.
 watch(entreprise, (valeur) => {
   if (valeur) {
     form.nom = valeur.nom
@@ -124,8 +126,10 @@ watch(entreprise, (valeur) => {
   }
 }, { immediate: true })
 
+// Montre l'attente sur le bouton pendant l'envoi.
 const enregistrement = ref(false)
 
+// Vérifie le nom, enregistre la fiche, puis la recharge.
 async function enregistrer() {
   if (!form.nom.trim()) {
     toast.add({ title: 'Le nom est obligatoire.', color: 'error' })

@@ -1,3 +1,6 @@
+// Renvoie les choix du formulaire d'opportunité : membres actifs, entreprises et technologies (EF-04).
+// Droits  : tout membre connecté.
+// Erreurs : 401 non connecté.
 export default defineEventHandler(async (event) => {
   await exigerSession(event)
   const sql = useDb(event)

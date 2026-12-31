@@ -1,3 +1,7 @@
+<!--
+  Création de la fiche d'un profil extérieur au collectif (EF-20).
+  Accès : tout membre connecté.
+-->
 <template>
   <UContainer class="py-8 max-w-2xl">
     <div class="mb-4">

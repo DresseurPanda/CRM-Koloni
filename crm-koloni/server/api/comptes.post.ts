@@ -1,6 +1,7 @@
-// Création d'un compte membre, réservée aux administrateurs (EF-02)
-// L'administrateur choisit le mot de passe initial. La création d'un compte n'est pas journalisée :
-// le journal ne trace que les actions menées sur une opportunité.
+// Crée un compte membre avec le mot de passe initial choisi par l'administrateur (EF-02).
+// Cette création n'est pas journalisée : aucun type d'action du journal ne concerne les comptes.
+// Droits  : administrateur.
+// Erreurs : 400 donnée invalide, 401 non connecté, 403 droit insuffisant, 409 mail déjà utilisé.
 import * as z from 'zod'
 import { Role } from '#shared/types/utilisateur'
 
@@ -14,7 +15,7 @@ const schema = z.object({
   notes: champsMembre.notes.optional(),
   role: champsMembre.role.default(Role.membre),
   ville: champsMembre.ville.optional(),
-  // Un compte neuf n'a encore rien déclaré (valeur par défaut de la base)
+  // Un compte neuf n'a encore rien déclaré.
   disponibilite: champsMembre.disponibilite.default('inconnu'),
   date_disponibilite: champsMembre.date_disponibilite.optional()
 })

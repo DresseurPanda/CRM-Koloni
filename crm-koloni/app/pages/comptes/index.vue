@@ -1,3 +1,8 @@
+<!--
+  Gestion des comptes : la page permet de changer le rôle d'un membre et d'activer ou désactiver son compte (EF-02).
+  Un administrateur ne peut pas y modifier son propre compte.
+  Accès : administrateur.
+-->
 <template>
   <UContainer class="py-6">
     <CarteTitree
@@ -73,6 +78,7 @@ interface Compte {
   actif: boolean
 }
 
+// Ces deux listes donnent les choix des boutons radio.
 const rolesDisponibles = [
   { label: 'Administrateur', value: Role.admin },
   { label: 'Membre', value: Role.membre }
@@ -84,38 +90,48 @@ const etatsDisponibles = [
 ]
 
 const toast = useToast()
+// L'administrateur connecté est comparé au compte choisi : il ne peut pas modifier le sien.
 const { user } = useAuth()
+// Charge tous les comptes, actifs ou non.
 const { data: comptes, refresh } = await useFetch<Compte[]>('/api/comptes', { default: () => [] })
 
+// Propose tous les comptes, en signalant ceux qui sont désactivés.
 const comptesDisponibles = computed(() => comptes.value.map(c => ({
   label: `${c.prenom} ${c.nom} (${c.mail})${c.actif ? '' : ' : désactivé'}`,
   value: c.id
 })))
 
+// Retient l'identifiant du compte choisi dans la liste déroulante.
 const idSelectionne = ref<string>()
+// Retrouve le compte choisi dans la liste.
 const compteSelectionne = computed(() => comptes.value.find(c => c.id === idSelectionne.value))
+// Indique si le compte choisi est celui de l'administrateur connecté.
 const estMonCompte = computed(() => compteSelectionne.value?.id === user.value?.id)
+// Ajoute au titre de la carte le nom du compte choisi.
 const titre = computed(() => compteSelectionne.value
   ? `Paramètres du compte : ${compteSelectionne.value.prenom} ${compteSelectionne.value.nom.charAt(0)}.`
   : 'Paramètres du compte')
 
+// Contient le rôle coché, enregistré seulement au clic sur « Enregistrer ».
 const role = ref<Role>(Role.membre)
-// Désactiver un compte ne supprime jamais la ligne : les traces du membre sont conservées
+// Désactiver un compte ne le supprime jamais : les traces du membre sont conservées.
 const actif = ref(true)
+// Montre l'attente sur le bouton pendant l'envoi.
 const enregistrement = ref(false)
 
-// Recopie le rôle et l'état du compte choisi dans le formulaire
+// Le rôle et l'état du compte choisi sont recopiés dans le formulaire.
 watch(compteSelectionne, (compte) => {
   if (!compte) return
   role.value = compte.role
   actif.value = compte.actif
 }, { immediate: true })
 
+// Enregistre le rôle et l'état du compte, puis recharge la liste.
 async function enregistrer() {
   if (!compteSelectionne.value) return
   enregistrement.value = true
   try {
-    // Cast en string : sinon TypeScript confond l'URL avec les routes fixes /api/comptes/compteurs (GET seulement)
+    // Sans « as string », TypeScript confond l'URL avec /api/comptes/compteurs, qui n'accepte que GET.
     await $fetch(`/api/comptes/${compteSelectionne.value.id}` as string, {
       method: 'PATCH',
       body: { role: role.value, actif: actif.value }

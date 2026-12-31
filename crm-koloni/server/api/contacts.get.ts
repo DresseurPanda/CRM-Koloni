@@ -1,4 +1,6 @@
-// Liste des contacts côté client, par ordre alphabétique
+// Renvoie la liste des contacts côté client, par ordre alphabétique (EF-19).
+// Droits  : tout membre connecté.
+// Erreurs : 401 non connecté.
 interface LigneContact {
   id: string
   nom: string

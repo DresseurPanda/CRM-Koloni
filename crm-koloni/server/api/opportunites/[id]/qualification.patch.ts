@@ -1,4 +1,7 @@
-// Qualification explicite d'une opportunité : passage de Signal à Matching, réservé à l'apporteur et aux administrateurs
+// Qualifie une opportunité, qui passe alors de Signal à Matching (EF-05).
+// Droits  : apporteur ou administrateur.
+// Erreurs : 400 identifiant invalide, 401 non connecté, 403 droit insuffisant ou opportunité déjà qualifiée,
+//           404 opportunité introuvable, 409 opportunité qualifiée entre-temps par quelqu'un d'autre.
 import * as z from 'zod'
 
 const params = z.object({
@@ -11,7 +14,7 @@ export default defineEventHandler(async (event) => {
 
   try {
     return await enTransaction(event, session.user.id, async (tx) => {
-      // Les conditions du WHERE empêchent une double qualification si deux membres valident en même temps
+      // Les conditions du WHERE empêchent une double qualification si deux membres valident en même temps.
       const [qualifiee] = await tx<{ id: string, statut: string }[]>`
         UPDATE opportunite
         SET statut = 'matching',

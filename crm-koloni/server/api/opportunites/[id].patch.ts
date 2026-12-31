@@ -1,6 +1,9 @@
-// Modification d'une opportunité : remplace les champs du formulaire de création (même schéma),
-// donc un champ absent du corps est vidé. Le statut, la qualification, les contacts, les notes
+// Modifie une opportunité en remplaçant tous les champs du formulaire de création (EF-04, EF-10).
+// Un champ absent du corps est donc vidé. Le statut, la qualification, les contacts, les notes
 // et les positionnements ont leurs propres routes et ne sont pas touchés ici.
+// Droits  : apporteur, moteur, preneur ou administrateur ; l'apporteur ou un administrateur pour changer d'apporteur.
+// Erreurs : 400 donnée invalide, apporteur ou moteur inactif, 401 non connecté, 403 droit insuffisant,
+//           404 opportunité introuvable.
 import * as z from 'zod'
 import { Role } from '#shared/types/utilisateur'
 import type { ObjetCree } from '#shared/types/referentiels'
@@ -12,7 +15,6 @@ const params = z.object({
 
 export default defineEventHandler(async (event) => {
   const { id } = await getValidatedRouterParams(event, params.parse)
-  // Vérifie le droit « modifier » (404 si l'opportunité n'existe pas, 403 sinon) et renvoie la session
   const session = await exigerActionOpportunite(event, id, 'modifier')
   const body = await lireCorps(event, schemaOpportunite)
   const sql = useDb(event)
@@ -21,8 +23,7 @@ export default defineEventHandler(async (event) => {
     SELECT apporteur_id::text, moteur_id::text FROM opportunite WHERE id = ${id}
   `
 
-  // Changer d'apporteur déplace des droits (l'apporteur peut qualifier) : réservé à l'administrateur
-  // et à l'apporteur actuel, pas au moteur ou au preneur
+  // Changer d'apporteur déplace des droits, comme celui de qualifier : le moteur et le preneur ne le peuvent pas.
   if (body.apporteurId !== actuelle!.apporteur_id) {
     const peutChanger = session.role === Role.admin || session.user.id === actuelle!.apporteur_id
     if (!peutChanger) {
@@ -36,7 +37,7 @@ export default defineEventHandler(async (event) => {
     }
   }
 
-  // Un moteur devenu inactif reste accepté tant qu'on ne le change pas : on ne contrôle que le nouveau choix
+  // Un moteur devenu inactif reste accepté tant qu'on ne le change pas : on ne contrôle que le nouveau choix.
   const moteurId = body.moteurId || null
   if (moteurId && moteurId !== actuelle!.moteur_id) {
     const [moteur] = await sql<{ id: string }[]>`
@@ -47,10 +48,10 @@ export default defineEventHandler(async (event) => {
     }
   }
 
-  // Entreprise ou technologie créée par cette modification : renvoyée pour que la page propose de la compléter
+  // Les entreprises et technologies créées au passage sont renvoyées, pour que la page propose de les compléter.
+  // On les reconnaît à xmax, une colonne système de PostgreSQL qui vaut 0 sur une ligne tout juste insérée.
   const objetsCrees: { entreprises: ObjetCree[], technologies: ObjetCree[] } = { entreprises: [], technologies: [] }
 
-  // enTransaction transmet l'auteur à la base
   await enTransaction(event, session.user.id, async (transaction) => {
     let clientId: string | null = null
     if (body.clientFinal) {
@@ -63,7 +64,7 @@ export default defineEventHandler(async (event) => {
       if (client!.est_nouvelle) objetsCrees.entreprises.push({ id: client!.id, nom: client!.nom })
     }
 
-    // Client final connu : secteur et taille sont vidés (la base refuse les deux à la fois)
+    // Quand le client final est connu, le secteur et la taille viennent de son entreprise : la base les refuse ici.
     await transaction`
       UPDATE opportunite SET
         titre = ${body.titre},
@@ -91,7 +92,7 @@ export default defineEventHandler(async (event) => {
       WHERE id = ${id}
     `
 
-    // Technologies : la liste du formulaire remplace l'ancienne (ajouts, retraits, technologie principale)
+    // La liste de technologies du formulaire remplace l'ancienne : ajouts, retraits et technologie principale.
     const noms = [...new Map(body.technologies.map(nom => [nom.toLocaleLowerCase('fr'), nom])).values()]
     const technologies: { id: string, nom: string }[] = []
     for (const nom of noms) {
@@ -104,8 +105,8 @@ export default defineEventHandler(async (event) => {
       technologies.push({ id: technologie!.id, nom })
     }
 
-    // On retire d'abord la marque « principale » de toutes : si la base n'autorise qu'une principale
-    // par opportunité, changer de principale ne se heurterait alors à aucune ligne encore marquée
+    // La base n'autorise qu'une technologie principale par opportunité (uq_opp_tech_une_principale) :
+    // on retire donc d'abord cette marque partout, sinon en changer violerait l'index.
     await transaction`
       UPDATE opportunite_technologie SET est_principale = FALSE WHERE opportunite_id = ${id}
     `

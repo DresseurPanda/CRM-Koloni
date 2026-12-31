@@ -1,4 +1,6 @@
-// Connexion : vérifie le mail et le mot de passe, puis ouvre la session
+// Vérifie le mail et le mot de passe d'un membre, puis ouvre sa session (EF-01).
+// Droits  : tout le monde, sans connexion.
+// Erreurs : 400 donnée invalide, 401 identifiants incorrects ou compte désactivé.
 import * as z from 'zod'
 import type { Role } from '#shared/types/utilisateur'
 
@@ -18,7 +20,8 @@ const schema = z.object({
   password: z.string().min(1)
 })
 
-// Hash d'un mot de passe quelconque : vérifié quand le mail est inconnu, pour que le temps de réponse ne révèle pas si le compte existe
+// Ce hash d'un mot de passe quelconque est vérifié quand le mail est inconnu :
+// le temps de réponse ne révèle donc pas si le compte existe.
 const HASH_FICTIF = '$scrypt$n=16384,r=8,p=1$DL6Gl8JLEOmEo4pE79bxPQ$0zrAQZZdzQt1ZL+Bqryu7929gh8UXWYWeJQT2MAMaejWLxoxTDApIk6PxjbBYzqVvs4G4vALyzWjcna6a7q3Qg'
 
 export default defineEventHandler(async (event) => {
