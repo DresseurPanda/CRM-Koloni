@@ -1,5 +1,5 @@
 <!--
-  MenuApplication : affiche l'en-tête de l'application (titre, navigation, membre connecté, thème et déconnexion).
+  MenuApplication : affiche l'en-tête de l'application (logo, titre, navigation, membre connecté, thème et déconnexion).
   Sur mobile, la navigation s'ouvre dans un panneau latéral à gauche.
   L'entrée « Comptes » n'apparaît que pour un administrateur.
   Le composant n'a aucune prop : il lit le membre avec useAuth().
@@ -11,7 +11,17 @@
     toggle-side="left"
     :menu="{ side: 'left' }"
     :toggle="{ color: 'primary', variant: 'subtle' }"
+    :ui="{ title: 'items-center' }"
   >
+    <!-- Le logo et le nom de l'application ramènent à l'accueil. -->
+    <template #title>
+      <img
+        src="/favicon.png"
+        alt=""
+        class="size-7"
+      >
+      CRM Koloni
+    </template>
     <UNavigationMenu
       :items="items"
       :ui="UI_LIENS"

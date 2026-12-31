@@ -11,11 +11,19 @@
       :loading="loading"
       title="Connexion"
       description="Accédez à votre espace Koloni CRM"
-      icon="i-lucide-log-in"
       :submit="{ label: 'Se connecter' }"
       class="w-full max-w-sm"
       @submit="onSubmit"
-    />
+    >
+      <!-- Le titre et la description suffisent : le logo est décoratif. -->
+      <template #leading>
+        <img
+          src="/favicon.png"
+          alt=""
+          class="mx-auto size-14"
+        >
+      </template>
+    </UAuthForm>
   </div>
 </template>
 
