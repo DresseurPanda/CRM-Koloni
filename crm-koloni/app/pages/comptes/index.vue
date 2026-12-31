@@ -1,5 +1,6 @@
 <!--
   Gestion des comptes : la page permet de changer le rôle d'un membre et d'activer ou désactiver son compte (EF-02).
+  On y réinitialise aussi le mot de passe d'un membre, par exemple après un oubli.
   Un administrateur ne peut pas y modifier son propre compte.
   Accès : administrateur.
 -->
@@ -62,6 +63,19 @@
           </div>
         </template>
       </div>
+    </CarteTitree>
+
+    <!-- La clé recrée le formulaire à chaque changement de compte, pour ne pas y garder l'ancienne saisie. -->
+    <CarteTitree
+      v-if="compteSelectionne && !estMonCompte"
+      icon="i-lucide-key-round"
+      title="Réinitialiser le mot de passe"
+      class="mt-6"
+    >
+      <FormulaireMotDePasse
+        :key="compteSelectionne.id"
+        :compte-id="compteSelectionne.id"
+      />
     </CarteTitree>
   </UContainer>
 </template>

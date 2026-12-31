@@ -1,5 +1,5 @@
 <!--
-  Mon profil : le membre connecté y modifie ses informations et sa disponibilité (EF-22).
+  Mon profil : le membre connecté y modifie ses informations, sa disponibilité (EF-22) et son mot de passe (EF-01).
   Une fenêtre lui demande de confirmer sa disponibilité si elle n'a jamais été déclarée ou date de plus de 30 jours.
   Accès : tout membre connecté, pour lui-même.
 -->
@@ -125,6 +125,15 @@
           />
         </div>
       </UForm>
+    </CarteTitree>
+
+    <!-- Le mot de passe a son propre formulaire : il s'enregistre à part du profil. -->
+    <CarteTitree
+      icon="i-lucide-key-round"
+      title="Mot de passe"
+      class="mt-6"
+    >
+      <FormulaireMotDePasse />
     </CarteTitree>
 
     <UModal
