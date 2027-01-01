@@ -25,6 +25,17 @@
           />
         </div>
 
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Vues dédiées des opportunités">
+          <UButton
+            v-for="vue in VUES"
+            :key="vue.cle"
+            :label="vue.label"
+            :color="vueActive === vue.cle ? 'primary' : 'neutral'"
+            :variant="vueActive === vue.cle ? 'solid' : 'outline'"
+            @click="changerVue(vue.cle)"
+          />
+        </div>
+
         <div class="flex flex-wrap items-end justify-between gap-3">
           <div class="flex flex-wrap items-end gap-3">
             <ListeDeroulanteLibellee
@@ -75,6 +86,13 @@
 <script setup lang="ts">
 // Fixe le nombre d'opportunités affichées par page.
 const ITEMS_PAR_PAGE = 20
+const VUES = [
+  { cle: 'toutes', label: 'Toutes' },
+  { cle: 'signe', label: 'Signées' },
+  { cle: 'perdu', label: 'Perdues' },
+  { cle: 'relance', label: 'Relance à effectuer' }
+] as const
+type VueOpportunites = typeof VUES[number]['cle']
 
 // « valeurs » renvoie une liste, pour accepter un champ à plusieurs valeurs comme les technologies.
 const FILTRES = [
@@ -87,7 +105,11 @@ const FILTRES = [
 type Filtres = Partial<Record<typeof FILTRES[number]['cle'] | 'dateSignal', string>>
 
 // Charge toutes les opportunités, de la plus récente à la plus ancienne.
-const { data: opportunites } = await useFetch<Opportunite[]>('/api/opportunites', { default: () => [] })
+const vueActive = ref<VueOpportunites>('toutes')
+const { data: opportunites } = await useFetch<Opportunite[]>('/api/opportunites', {
+  query: computed(() => vueActive.value === 'toutes' ? {} : { vue: vueActive.value }),
+  default: () => []
+})
 
 // Construit les pastilles de chaque ligne du tableau.
 const { getOpportuniteBadges } = useOpportuniteBadges(opportunites)
@@ -126,6 +148,12 @@ const opportunitesPage = computed(() =>
 function valider() {
   filtresAppliques.value = { ...filtres }
   page.value = 1
+}
+
+// Change de vue et repart de la première page avec les filtres réinitialisés.
+function changerVue(vue: VueOpportunites) {
+  vueActive.value = vue
+  reinitialiser()
 }
 
 // Vide la recherche et tous les filtres.

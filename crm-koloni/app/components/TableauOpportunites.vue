@@ -2,6 +2,7 @@
   TableauOpportunites : affiche une liste d'opportunités dans un tableau UTable (EF-06).
   Une barre colorée selon le statut précède le titre de chaque ligne.
   Sur un petit écran, les autres colonnes sont cachées et leurs informations passent sous le titre.
+  La raison de la perte et la date de relance s'affichent sous le titre sur tous les écrans (EF-13).
   Props :
     opportunites : opportunités à afficher.
     getBadges    : fonction qui renvoie les pastilles d'une opportunité (voir useOpportuniteBadges).
@@ -93,6 +94,20 @@ function resumePetitEcran(o: Opportunite) {
   ])
 }
 
+// Affiche sous le titre la raison de la perte et la date de relance, seulement si elles sont renseignées (EF-13).
+function detailsStatut(o: Opportunite) {
+  const details = [
+    { libelle: 'Raison de la perte', valeur: o.raisonPerte },
+    { libelle: 'Date de relance', valeur: o.dateRelance && formaterDate(o.dateRelance) }
+  ]
+  return details.filter(d => d.valeur).map(d =>
+    h('p', { class: 'mt-1.5 text-xs wrap-anywhere' }, [
+      h('span', { class: 'font-medium text-highlighted' }, `${d.libelle} : `),
+      d.valeur
+    ])
+  )
+}
+
 // Décrit les colonnes du tableau, de gauche à droite.
 const colonnesTableau = computed<TableColumn<Opportunite>[]>(() => [
   // La barre prend la couleur du statut ; sa colonne n'a pas de titre.
@@ -117,7 +132,7 @@ const colonnesTableau = computed<TableColumn<Opportunite>[]>(() => [
       const titre = to
         ? h(NuxtLink, { to, class: `${CLASSE_TITRE} hover:underline` }, () => row.original.titre)
         : h('p', { class: CLASSE_TITRE }, row.original.titre)
-      return [titre, resumePetitEcran(row.original)]
+      return [titre, resumePetitEcran(row.original), ...detailsStatut(row.original)]
     }
   },
 

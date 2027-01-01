@@ -12,17 +12,28 @@ interface LigneOpportunite {
   apporteur: string
   temperature: string | null
   date_signal: string
+  raison_perte: string | null
+  date_relance: string | null
 }
 
 export default defineEventHandler(async (event) => {
   await exigerSession(event)
   const sql = useDb(event)
+  const vue = getQuery(event).vue
+  if (vue && !['signe', 'perdu', 'relance'].includes(String(vue))) {
+    throw createError({ statusCode: 400, statusMessage: 'Vue d’opportunités invalide' })
+  }
 
   // La vue opportunite_resume réunit déjà les technologies (la principale d'abord), le client final et l'apporteur.
   const lignes = await sql<LigneOpportunite[]>`
-    SELECT id::text, titre, statut, technologies, ville, mode, client_final, apporteur, temperature,
-           to_char(date_signal, 'YYYY-MM-DD') AS date_signal
+    SELECT opportunite_resume.id::text, opportunite_resume.titre, opportunite_resume.statut,
+           opportunite_resume.technologies, opportunite_resume.ville, opportunite_resume.mode,
+           opportunite_resume.client_final, opportunite_resume.apporteur, opportunite_resume.temperature,
+           to_char(opportunite_resume.date_signal, 'YYYY-MM-DD') AS date_signal,
+           opportunite.raison_perte, to_char(opportunite.date_relance, 'YYYY-MM-DD') AS date_relance
     FROM opportunite_resume
+    JOIN opportunite USING (id)
+    WHERE ${vue === 'signe' ? sql`opportunite.statut = 'signe'` : vue === 'perdu' ? sql`opportunite.statut = 'perdu'` : vue === 'relance' ? sql`opportunite.statut = 'en_pause' AND opportunite.date_relance <= CURRENT_DATE` : sql`TRUE`}
     ORDER BY opportunite_resume.date_signal DESC, opportunite_resume.id DESC
   `
 
@@ -36,6 +47,8 @@ export default defineEventHandler(async (event) => {
     clientFinal: nullEnUndefined(l.client_final),
     apporteur: l.apporteur,
     temperature: libelleTemperature(l.temperature),
-    dateSignal: l.date_signal
+    dateSignal: l.date_signal,
+    raisonPerte: nullEnUndefined(l.raison_perte),
+    dateRelance: nullEnUndefined(l.date_relance)
   }))
 })
