@@ -99,7 +99,11 @@ const FILTRES = [
   { cle: 'clientFinal', label: 'Client', valeurs: (o: Opportunite) => [o.clientFinal] },
   { cle: 'ville', label: 'Ville', valeurs: (o: Opportunite) => [o.ville] },
   { cle: 'apporteur', label: 'Apporteur', valeurs: (o: Opportunite) => [o.apporteur] },
-  { cle: 'statut', label: 'Statut', valeurs: (o: Opportunite) => [o.statut] }
+  { cle: 'statut', label: 'Statut', valeurs: (o: Opportunite) => [o.statut] },
+  { cle: 'technologie', label: 'Technologie', valeurs: (o: Opportunite) => o.technologies ?? [] },
+  { cle: 'familleTechnologie', label: 'Famille de technologies', valeurs: (o: Opportunite) => o.famillesTechnologies ?? [] },
+  { cle: 'mode', label: 'Mode', valeurs: (o: Opportunite) => [o.mode] },
+  { cle: 'societeContact', label: 'Société du contact', valeurs: (o: Opportunite) => o.societesContacts ?? [] }
 ] as const
 
 type Filtres = Partial<Record<typeof FILTRES[number]['cle'] | 'dateSignal', string>>
