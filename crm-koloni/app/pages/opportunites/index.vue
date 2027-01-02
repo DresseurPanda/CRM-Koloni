@@ -25,7 +25,11 @@
           />
         </div>
 
-        <div class="flex flex-wrap gap-2" role="group" aria-label="Vues dédiées des opportunités">
+        <div
+          class="flex flex-wrap gap-2"
+          role="group"
+          aria-label="Vues dédiées des opportunités"
+        >
           <UButton
             v-for="vue in VUES"
             :key="vue.cle"
