@@ -25,7 +25,11 @@
           />
         </div>
 
-        <div class="flex flex-wrap gap-2" role="group" aria-label="Vues dédiées des opportunités">
+        <div
+          class="flex flex-wrap gap-2"
+          role="group"
+          aria-label="Vues dédiées des opportunités"
+        >
           <UButton
             v-for="vue in VUES"
             :key="vue.cle"
@@ -99,7 +103,11 @@ const FILTRES = [
   { cle: 'clientFinal', label: 'Client', valeurs: (o: Opportunite) => [o.clientFinal] },
   { cle: 'ville', label: 'Ville', valeurs: (o: Opportunite) => [o.ville] },
   { cle: 'apporteur', label: 'Apporteur', valeurs: (o: Opportunite) => [o.apporteur] },
-  { cle: 'statut', label: 'Statut', valeurs: (o: Opportunite) => [o.statut] }
+  { cle: 'statut', label: 'Statut', valeurs: (o: Opportunite) => [o.statut] },
+  { cle: 'technologie', label: 'Technologie', valeurs: (o: Opportunite) => o.technologies ?? [] },
+  { cle: 'familleTechnologie', label: 'Famille de technologies', valeurs: (o: Opportunite) => o.famillesTechnologies ?? [] },
+  { cle: 'mode', label: 'Mode', valeurs: (o: Opportunite) => [o.mode] },
+  { cle: 'societeContact', label: 'Société du contact', valeurs: (o: Opportunite) => o.societesContacts ?? [] }
 ] as const
 
 type Filtres = Partial<Record<typeof FILTRES[number]['cle'] | 'dateSignal', string>>
@@ -123,9 +131,11 @@ const page = ref(1)
 const filtres = reactive<Filtres>({})
 const filtresAppliques = ref<Filtres>({})
 
-// Liste les valeurs présentes dans les opportunités, triées et sans doublon, pour un filtre.
+// Liste les valeurs présentes dans les opportunités, sans doublon, pour un filtre.
+// Le tri se fait en minuscules : sinon « dbt » serait placé après « Talend ».
 function valeursUniques(get: (o: Opportunite) => (string | undefined)[]) {
-  return [...new Set(opportunites.value.flatMap(get).filter(Boolean) as string[])].sort()
+  return [...new Set(opportunites.value.flatMap(get).filter(Boolean) as string[])]
+    .sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase(), 'fr'))
 }
 
 // La recherche s'applique à chaque frappe, les filtres seulement après un clic sur « Valider ».

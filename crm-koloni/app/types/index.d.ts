@@ -17,6 +17,8 @@ interface Opportunite {
   titre: string // intitulé résumant le besoin
   statut: StatutOpportunite
   technologies?: string[] // technologies demandées
+  famillesTechnologies?: string[] // familles de ces technologies, sans doublon (filtre par domaine)
+  societesContacts?: string[] // sociétés des contacts rattachés, sans doublon (filtre « société du contact »)
   ville?: string
   mode?: string // télétravail / hybride / présentiel
   clientFinal?: string // entreprise où se déroule la mission, si connue
