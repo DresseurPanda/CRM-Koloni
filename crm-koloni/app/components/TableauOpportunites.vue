@@ -113,7 +113,7 @@ const colonnesTableau = computed<TableColumn<Opportunite>[]>(() => [
   // La barre prend la couleur du statut ; sa colonne n'a pas de titre.
   {
     id: 'bar',
-    header: '',
+    header: () => null,
     meta: { class: { th: 'w-1 p-0', td: 'w-1 p-0 pr-2' } },
     cell: ({ row }) => h('div', {
       // Un statut inconnu de l'application prend la couleur de Signal.
