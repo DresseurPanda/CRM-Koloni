@@ -127,9 +127,11 @@ const page = ref(1)
 const filtres = reactive<Filtres>({})
 const filtresAppliques = ref<Filtres>({})
 
-// Liste les valeurs présentes dans les opportunités, triées et sans doublon, pour un filtre.
+// Liste les valeurs présentes dans les opportunités, sans doublon, pour un filtre.
+// Le tri se fait en minuscules : sinon « dbt » serait placé après « Talend ».
 function valeursUniques(get: (o: Opportunite) => (string | undefined)[]) {
-  return [...new Set(opportunites.value.flatMap(get).filter(Boolean) as string[])].sort()
+  return [...new Set(opportunites.value.flatMap(get).filter(Boolean) as string[])]
+    .sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase(), 'fr'))
 }
 
 // La recherche s'applique à chaque frappe, les filtres seulement après un clic sur « Valider ».
